@@ -1,0 +1,612 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="会计学原理章节题库练习、自动判分与错题复盘">
+  <title>会计学原理 | 章节题库</title>
+  <style>
+    :root { --ink:#18252b; --muted:#65757a; --paper:#f4f6f3; --white:#fff; --teal:#0c6371; --teal-dark:#073b45; --gold:#e5b84e; --red:#c44139; --green:#2b8a65; --line:#d9e1dd; --shadow:0 14px 38px rgba(16,51,56,.10); }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { margin:0; color:var(--ink); background:var(--paper); font-family:"Microsoft YaHei","PingFang SC",Arial,sans-serif; line-height:1.72; }
+    button,input,select,textarea { font:inherit; }
+    button { cursor:pointer; }
+    .topbar { position:sticky; top:0; z-index:20; display:flex; align-items:center; justify-content:space-between; gap:18px; padding:12px clamp(16px,4vw,54px); background:rgba(244,246,243,.95); border-bottom:1px solid var(--line); backdrop-filter:blur(12px); }
+    .brand { display:flex; align-items:center; gap:10px; font-weight:900; }
+    .mark { width:34px; height:34px; display:grid; place-items:center; color:#fff; background:var(--red); border-radius:50%; }
+    .nav { display:flex; align-items:center; gap:18px; color:var(--muted); font-size:14px; }
+    .nav a { color:inherit; text-decoration:none; }
+    .nav a:hover { color:var(--teal); }
+    .hero { padding:72px 20px 70px; color:#fff; background:linear-gradient(115deg,var(--teal-dark),var(--teal)); }
+    .hero-inner,.section-inner { width:min(1160px,100%); margin:0 auto; }
+    .eyebrow { display:flex; align-items:center; gap:9px; color:#f8d66e; font-size:13px; font-weight:900; }
+    .eyebrow:before { content:""; width:31px; height:2px; background:var(--gold); }
+    h1,h2,h3,p { margin-top:0; }
+    h1 { max-width:850px; margin:15px 0 18px; font-size:clamp(2.15rem,5vw,4.7rem); line-height:1.07; letter-spacing:0; }
+    .hero p { max-width:760px; color:#d8e9e9; }
+    .hero-actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:27px; }
+    .button { display:inline-flex; align-items:center; justify-content:center; min-height:42px; padding:8px 15px; border:1px solid transparent; border-radius:5px; font-weight:800; }
+    .button.primary { color:var(--teal-dark); background:var(--gold); }
+    .button.ghost { color:#fff; background:transparent; border-color:rgba(255,255,255,.5); }
+    .button.dark { color:#fff; background:var(--teal); }
+    .button.light { color:var(--teal-dark); background:#e5f0ed; border-color:#cbded9; }
+    .section { padding:62px 20px; border-bottom:1px solid var(--line); }
+    .section-head { display:flex; justify-content:space-between; align-items:end; gap:24px; margin-bottom:25px; }
+    .kicker { margin-bottom:5px; color:var(--red); font-size:12px; font-weight:900; letter-spacing:.06em; }
+    h2 { margin-bottom:7px; font-size:clamp(1.65rem,3vw,2.45rem); line-height:1.2; }
+    .muted { color:var(--muted); }
+    .toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:20px; padding:14px; background:#e8efeb; border:1px solid var(--line); }
+    select { min-height:39px; padding:6px 10px; color:var(--ink); background:#fff; border:1px solid #c8d5d0; border-radius:4px; }
+    .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin:20px 0 26px; }
+    .stat { padding:17px; background:#fff; border:1px solid var(--line); border-radius:7px; box-shadow:var(--shadow); }
+    .stat strong { display:block; font-size:1.55rem; line-height:1.2; color:var(--teal); }
+    .stat span { color:var(--muted); font-size:13px; }
+    .question-list { display:grid; gap:18px; }
+    .question { overflow:hidden; background:#fff; border:1px solid var(--line); border-radius:7px; box-shadow:var(--shadow); }
+    .question-head { display:flex; justify-content:space-between; gap:12px; padding:18px 20px 9px; }
+    .q-number { color:var(--teal); font-weight:900; }
+    .q-type { flex:none; padding:2px 8px; color:var(--teal); background:#e6f2ee; border-radius:4px; font-size:12px; font-weight:800; }
+    .stem { margin:0; padding:0 20px 12px; font-size:1.08rem; font-weight:700; }
+    .options { display:grid; gap:8px; padding:0 20px 18px; }
+    .option { display:flex; align-items:flex-start; gap:10px; padding:10px 12px; border:1px solid #e2e9e5; border-radius:5px; background:#fbfcfb; transition:.15s; }
+    .option:hover { border-color:#a8c6bd; background:#f2f8f5; }
+    .option input { flex:none; margin-top:5px; accent-color:var(--teal); }
+    .option.correct { border-color:#8bc6aa; background:#eaf7ef; }
+    .option.wrong { border-color:#e6aaa5; background:#fff0ee; }
+    .result { display:none; margin:0 20px 20px; padding:15px 16px; border-left:4px solid var(--teal); background:#f2f7f5; }
+    .question.checked .result { display:block; }
+    .question.checked.is-wrong .result { border-left-color:var(--red); background:#fff6f4; }
+    .answer-line { margin-bottom:7px; font-weight:900; }
+    .answer-line .right { color:var(--green); }
+    .answer-line .your { color:var(--red); }
+    .warning { color:var(--red); font-weight:900; }
+    .tip { color:#956a00; font-weight:800; }
+    .explanation { margin:0; color:#314348; }
+    .empty { padding:35px; text-align:center; color:var(--muted); background:#fff; border:1px dashed #b9c9c3; }
+    .review-panel { display:none; margin-top:22px; padding:22px; background:#fff; border:1px solid var(--line); border-radius:7px; box-shadow:var(--shadow); }
+    .review-panel.show { display:block; }
+    .review-list { display:grid; gap:12px; margin-top:14px; }
+    .review-item { padding:12px 14px; border-left:4px solid var(--red); background:#fff3f1; }
+    .review-item strong { color:var(--red); }
+    .notice { margin:15px 0; padding:13px 15px; color:#5b4600; background:#fff8dc; border:1px solid #edd68b; border-radius:5px; }
+    .import-layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(300px,.85fr); gap:24px; align-items:start; }
+    .panel { padding:20px; background:#fff; border:1px solid var(--line); border-radius:7px; box-shadow:var(--shadow); }
+    .panel h3 { margin-bottom:10px; }
+    label.field { display:grid; gap:5px; margin-bottom:13px; color:#42565a; font-weight:800; font-size:14px; }
+    input[type="text"], textarea { width:100%; padding:9px 10px; color:var(--ink); background:#fff; border:1px solid #cbd8d3; border-radius:4px; }
+    textarea { min-height:86px; resize:vertical; }
+    .choice-row { display:flex; flex-wrap:wrap; gap:12px; font-weight:400; }
+    .choice-row label { display:flex; align-items:center; gap:5px; }
+    .dropzone { display:grid; place-items:center; min-height:180px; padding:18px; text-align:center; color:var(--muted); border:2px dashed #b7ccc5; border-radius:6px; background:#f8fbf9; }
+    .dropzone.drag { border-color:var(--teal); background:#eaf4f0; }
+    #photoInput { display:none; }
+    .preview-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:12px; }
+    .preview-grid img { width:100%; aspect-ratio:1; object-fit:cover; border-radius:4px; border:1px solid var(--line); }
+    .footer { padding:36px 20px 55px; color:#d4e5e5; background:var(--teal-dark); }
+    .footer-inner { width:min(1160px,100%); margin:0 auto; }
+    .small { font-size:13px; }
+    /* 2026 visual system: precise, quiet and content-first. */
+    :root { --ink:#101114; --muted:#666a73; --paper:#f5f5f7; --white:#fff; --teal:#0071e3; --teal-dark:#0b0b0d; --gold:#f5f5f7; --red:#d7373f; --green:#16845b; --line:#d9d9de; --shadow:0 18px 50px rgba(0,0,0,.07); }
+    body { background:var(--paper); line-height:1.6; }
+    .topbar { min-height:58px; padding:10px clamp(18px,5vw,72px); background:rgba(255,255,255,.82); border-bottom:1px solid rgba(0,0,0,.08); }
+    .brand { color:var(--ink); text-decoration:none; }
+    .mark { width:32px; height:32px; background:var(--ink); border-radius:8px; font-size:14px; }
+    .nav { color:#555861; }
+    .nav a:hover { color:#0071e3; }
+    .hero { position:relative; min-height:640px; display:grid; align-items:center; overflow:hidden; padding:80px 24px; background:#0b0b0d; }
+    .hero:after { content:""; position:absolute; right:clamp(24px,8vw,120px); bottom:0; width:1px; height:78%; background:#33353a; box-shadow:-84px 0 #24262b,-168px 0 #24262b,-252px 0 #24262b; opacity:.62; }
+    .hero-inner { position:relative; z-index:1; }
+    .hero-content { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(280px,.75fr); gap:clamp(44px,8vw,110px); align-items:center; }
+    .hero-copy { max-width:780px; }
+    .eyebrow { color:#a5cfff; }
+    .eyebrow:before { background:#2997ff; }
+    h1 { max-width:780px; margin:20px 0 34px; font-size:clamp(3.1rem,7vw,6.4rem); line-height:1.02; letter-spacing:0; }
+    .hero-actions { margin-top:0; }
+    .button { min-height:44px; padding:9px 17px; border-radius:7px; transition:transform .18s ease,background .18s ease,border-color .18s ease; }
+    .button:hover { transform:translateY(-1px); }
+    .button.primary,.button.dark { color:#fff; background:#0071e3; }
+    .button.ghost { color:#f5f5f7; border-color:#555861; }
+    .button.light { color:#1d1d1f; background:#fff; border-color:#d2d2d7; }
+    .hero-ledger { position:relative; padding:28px 0; color:#f5f5f7; border-top:1px solid #414147; border-bottom:1px solid #414147; }
+    .ledger-top,.ledger-row { display:flex; justify-content:space-between; gap:16px; color:#a1a1a6; font-size:13px; }
+    .ledger-score { display:flex; align-items:end; gap:13px; padding:24px 0 28px; }
+    .ledger-score strong { font-size:clamp(5rem,10vw,8rem); font-weight:700; line-height:.82; }
+    .ledger-score span { padding-bottom:4px; color:#a1a1a6; }
+    .ledger-row { padding:11px 0; border-top:1px solid #292a2e; }
+    .section { padding:96px 24px; background:#f5f5f7; }
+    .section:nth-of-type(3) { background:#fff; }
+    .section-head { margin-bottom:38px; }
+    .kicker { color:#0071e3; letter-spacing:0; }
+    h2 { font-size:clamp(2.15rem,4.5vw,4.25rem); letter-spacing:0; }
+    .toolbar { padding:16px 18px; background:#fff; border:1px solid #dedee3; border-radius:8px; }
+    .stats { gap:1px; overflow:hidden; background:#d9d9de; border:1px solid #d9d9de; border-radius:8px; }
+    .stat { border:0; border-radius:0; box-shadow:none; }
+    .stat strong { color:#101114; }
+    .question { border-color:#dedee3; border-radius:8px; box-shadow:0 10px 35px rgba(0,0,0,.045); }
+    .q-number,.q-type { color:#0071e3; }
+    .q-type { background:#edf6ff; }
+    .option { border-radius:7px; }
+    .option:hover { border-color:#8fc7ff; background:#f4f9ff; }
+    .option input { accent-color:#0071e3; }
+    .import-section { color:#f5f5f7; background:#101114 !important; border-bottom:0; }
+    .import-section .muted { color:#a1a1a6; }
+    .import-section .kicker { color:#2997ff; }
+    .intake-flow { display:grid; grid-template-columns:repeat(3,1fr); gap:1px; margin:42px 0; overflow:hidden; background:#3a3a40; border:1px solid #3a3a40; border-radius:8px; }
+    .intake-step { min-height:220px; padding:26px; background:#1d1d1f; }
+    .step-no { display:grid; width:31px; height:31px; place-items:center; margin-bottom:42px; color:#101114; background:#f5f5f7; border-radius:50%; font-size:13px; font-weight:900; }
+    .intake-step h3 { margin-bottom:8px; font-size:1.28rem; }
+    .intake-step p { margin:0; color:#a1a1a6; font-size:14px; }
+    .ai-workspace { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(280px,.75fr); gap:1px; overflow:hidden; background:#3a3a40; border:1px solid #3a3a40; border-radius:8px; }
+    .upload-stage,.package-stage { padding:28px; background:#1d1d1f; }
+    .dropzone { min-height:250px; color:#a1a1a6; border:1px dashed #68686f; border-radius:8px; background:#161618; }
+    .dropzone strong { color:#f5f5f7; font-size:1.15rem; }
+    .dropzone.drag { border-color:#2997ff; background:#151f2b; }
+    .preview-grid { grid-template-columns:repeat(4,1fr); }
+    .preview-grid img { border-color:#46464c; border-radius:6px; }
+    .batch-status { min-height:24px; margin:14px 0 0; color:#a1a1a6; }
+    .package-stage { display:flex; flex-direction:column; justify-content:space-between; }
+    .package-stage ol { margin:16px 0 26px; padding-left:20px; color:#a1a1a6; }
+    .package-stage li { margin-bottom:10px; }
+    .package-actions { display:grid; gap:10px; }
+    .package-actions .button { width:100%; }
+    .manual-entry { margin-top:22px; color:var(--ink); background:#fff; border-radius:8px; }
+    .manual-entry summary { padding:17px 20px; cursor:pointer; font-weight:800; }
+    .manual-entry[open] summary { border-bottom:1px solid var(--line); }
+    .manual-entry-body { padding:20px; }
+    .import-layout { grid-template-columns:1fr; }
+    .panel { box-shadow:none; }
+    .import-section .panel { color:var(--ink); }
+    .import-section .hero-actions { margin-top:22px; }
+    .import-section .small.muted { color:#a1a1a6; }
+    .toast { position:fixed; left:50%; bottom:24px; z-index:50; max-width:calc(100% - 32px); padding:11px 16px; color:#fff; background:#202124; border-radius:7px; box-shadow:0 12px 40px rgba(0,0,0,.3); transform:translate(-50%,130%); opacity:0; transition:.25s; }
+    .toast.show { transform:translate(-50%,0); opacity:1; }
+    .footer { background:#101114; border-top:1px solid #2d2d32; }
+    @media (max-width:800px) { .nav { display:none; } .topbar { padding:10px 14px; } .hero { min-height:680px; padding:64px 18px; } .hero:after { right:18px; opacity:.38; } .hero-content { grid-template-columns:1fr; gap:60px; } .hero-ledger { width:min(100%,420px); } .section { padding:68px 16px; } .section-head { display:block; } .stats { grid-template-columns:repeat(2,1fr); } .stat { padding:15px; } .stat strong { font-size:1.35rem; } .intake-flow,.ai-workspace { grid-template-columns:1fr; } .intake-step { min-height:170px; } .step-no { margin-bottom:28px; } .preview-grid { grid-template-columns:repeat(3,1fr); } .question-head { padding:15px 14px 7px; } .stem,.options { padding-left:14px; padding-right:14px; } .result { margin-left:14px; margin-right:14px; } }
+
+    /* Ka Lo Hane-inspired editorial layer: archival, quiet, and still built for study. */
+    :root {
+      --ink:#24231f;
+      --muted:#716d63;
+      --paper:#f2eee6;
+      --white:#fffdf8;
+      --teal:#3f6458;
+      --teal-dark:#171b18;
+      --gold:#c59a58;
+      --red:#a94b38;
+      --green:#3f7b5d;
+      --line:#d9d1c3;
+      --shadow:0 18px 45px rgba(53,45,31,.10);
+    }
+    body { color:var(--ink); background:var(--paper); font-family:"Microsoft YaHei","PingFang SC",Arial,sans-serif; }
+    body:before { content:""; position:fixed; inset:0; pointer-events:none; z-index:30; opacity:.12; background-image:radial-gradient(rgba(75,59,38,.24) .7px, transparent .7px); background-size:5px 5px; mix-blend-mode:multiply; }
+    .topbar { min-height:62px; padding:12px clamp(18px,5vw,76px); color:#f1eadc; background:rgba(24,25,21,.94); border-bottom:1px solid rgba(236,225,205,.18); }
+    .brand { color:#f1eadc; letter-spacing:.02em; }
+    .mark { width:32px; height:32px; color:#1e211c; background:#d6b36d; border-radius:0; font-family:Georgia,"Times New Roman",serif; font-size:16px; }
+    .nav { color:#c9c1b2; }
+    .nav a:hover { color:#ebcc8f; }
+    .hero { isolation:isolate; position:relative; min-height:730px; padding:96px 24px 88px; color:#f8f3ea; background-color:#172019; background-image:linear-gradient(105deg,rgba(21,27,22,.98) 0%,rgba(21,27,22,.82) 36%,rgba(27,39,30,.70) 66%,rgba(30,24,18,.91) 100%), radial-gradient(ellipse at 75% 48%,rgba(115,133,91,.38),transparent 44%), radial-gradient(ellipse at 7% 82%,rgba(155,101,52,.26),transparent 34%), repeating-linear-gradient(116deg,rgba(226,211,180,.045) 0 1px,transparent 1px 84px); }
+    .hero:before { content:""; position:absolute; inset:0; z-index:-1; opacity:.72; background:radial-gradient(ellipse at 80% 110%,rgba(205,162,83,.32),transparent 31%), linear-gradient(90deg,transparent 0 73%,rgba(236,215,173,.11) 73% 73.15%,transparent 73.15% 82%,rgba(236,215,173,.09) 82% 82.15%,transparent 82.15%); }
+    .hero:after { right:clamp(24px,8vw,120px); bottom:0; width:1px; height:80%; background:rgba(222,202,165,.42); box-shadow:-88px 0 rgba(222,202,165,.19),-176px 0 rgba(222,202,165,.12),-264px 0 rgba(222,202,165,.08); }
+    .hero-inner { position:relative; z-index:1; }
+    .hero-content { grid-template-columns:minmax(0,1.2fr) minmax(300px,.8fr); gap:clamp(50px,9vw,132px); }
+    .hero-copy { max-width:820px; }
+    .eyebrow { color:#e8c67d; font-size:12px; letter-spacing:.12em; text-transform:uppercase; }
+    .eyebrow:before { width:42px; height:1px; background:#d6b36d; }
+    h1,h2,h3 { font-family:Georgia,"Songti SC","STSong","Times New Roman",serif; font-weight:400; }
+    h1 { max-width:820px; margin:28px 0 28px; color:#f8f3ea; font-size:5.8rem; line-height:.98; }
+    h1 em { display:block; color:#d7bd8e; font-style:normal; }
+    .hero-copy > p { max-width:620px; color:#d6d0c3; font-size:1.02rem; }
+    .hero-actions { gap:12px; }
+    .button { min-height:44px; padding:9px 17px; border-radius:2px; font-size:14px; letter-spacing:.01em; transition:transform .2s ease,background .2s ease,border-color .2s ease,color .2s ease; }
+    .button:hover { transform:translateY(-2px); }
+    .button.primary,.button.dark { color:#1a211b; background:#d6b36d; }
+    .button.primary:hover,.button.dark:hover { background:#e4c988; }
+    .button.ghost { color:#f7f0e4; background:rgba(255,255,255,.03); border-color:rgba(241,232,216,.46); }
+    .button.ghost:hover { color:#1a211b; background:#e8d9b7; border-color:#e8d9b7; }
+    .button.light { color:#2d382f; background:#eee5d4; border-color:#d8c9ae; }
+    .hero-ledger { padding:30px 0 25px; color:#f7f0e5; border-top:1px solid rgba(229,211,177,.58); border-bottom:1px solid rgba(229,211,177,.42); }
+    .ledger-top,.ledger-row { color:#beb5a6; font-size:12px; letter-spacing:.06em; }
+    .ledger-score { gap:15px; padding:30px 0 31px; }
+    .ledger-score strong { color:#f7f0e5; font-family:Georgia,"Times New Roman",serif; font-size:8rem; font-weight:400; }
+    .ledger-score span { color:#cfc3ae; }
+    .ledger-row { padding:13px 0; border-top:1px solid rgba(229,211,177,.19); }
+    .section { padding:110px 24px; background:var(--paper); border-bottom:1px solid var(--line); }
+    .section:nth-of-type(3) { background:#e9e1d3; }
+    .section-head { align-items:start; margin-bottom:42px; }
+    .kicker { color:var(--red); font-size:11px; letter-spacing:.16em; }
+    h2 { color:#2b2a26; font-size:4.1rem; line-height:1.02; }
+    .muted { color:var(--muted); }
+    .study-map { position:relative; overflow:hidden; background:#e8e0d2; }
+    .study-map:after { content:"02"; position:absolute; right:7%; top:54px; color:rgba(124,94,51,.12); font:11rem/1 Georgia,"Times New Roman",serif; }
+    .path-grid { position:relative; z-index:1; display:grid; grid-template-columns:repeat(3,1fr); gap:1px; margin-top:36px; background:#cfc2ad; border:1px solid #cfc2ad; }
+    .path-card { min-height:260px; padding:28px; background:#f5efe5; border-top:3px solid #b59054; }
+    .path-card:nth-child(2) { border-top-color:#3f6458; }
+    .path-card:nth-child(3) { border-top-color:#a94b38; }
+    .path-no { display:block; margin-bottom:56px; color:#9a8d79; font:1.1rem Georgia,"Times New Roman",serif; }
+    .path-card h3 { margin-bottom:12px; font-size:2rem; }
+    .path-card p { margin:0; color:#686257; font-size:14px; }
+    .path-card { transition:transform .28s ease,box-shadow .28s ease; transform:translateZ(0); }
+    .visual-break { position:relative; z-index:1; display:grid; grid-template-columns:minmax(0,1.45fr) minmax(250px,.55fr); min-height:230px; margin-top:34px; overflow:hidden; background:#26342c; border:1px solid #445448; box-shadow:0 18px 38px rgba(55,43,26,.12); }
+    .visual-photo { position:relative; min-height:230px; overflow:hidden; perspective:900px; }
+    .visual-photo:after { content:""; position:absolute; inset:0; background:linear-gradient(90deg,rgba(23,31,24,.06),rgba(23,31,24,.18) 65%,rgba(23,31,24,.68)); pointer-events:none; }
+    .visual-photo img { display:block; width:100%; height:100%; min-height:230px; object-fit:cover; object-position:center; filter:saturate(.76) sepia(.12) contrast(.98); transform:scale(1.04) translateZ(0); transition:transform .7s cubic-bezier(.2,.7,.2,1),filter .7s ease; }
+    .visual-caption { display:flex; flex-direction:column; justify-content:center; padding:28px; color:#f4ecdf; }
+    .visual-caption span { margin-bottom:18px; color:#d9b976; font-size:11px; letter-spacing:.14em; }
+    .visual-caption h3 { margin:0 0 10px; color:#f5efe4; font-size:1.75rem; line-height:1.1; }
+    .visual-caption p { margin:0; color:#c5c0b2; font-size:13px; line-height:1.7; }
+    @media (hover:hover) and (pointer:fine) {
+      .path-card:hover { transform:perspective(900px) rotateX(2deg) rotateY(-2deg) translateY(-4px); box-shadow:0 16px 26px rgba(55,43,26,.12); }
+      .visual-break:hover .visual-photo img { transform:scale(1.09) rotateZ(.35deg) translateZ(12px); filter:saturate(.9) sepia(.08) contrast(1.02); }
+    }
+    .toolbar { padding:18px 20px; background:#e9e0d2; border:1px solid #d3c6b3; border-radius:2px; }
+    select { min-height:42px; padding:7px 12px; background:#fffdf8; border:1px solid #cfc3b2; border-radius:2px; }
+    .stats { gap:1px; margin:26px 0 32px; background:#cfc3b2; border:1px solid #cfc3b2; border-radius:2px; }
+    .stat { padding:20px; background:#f8f3ea; border:0; border-radius:0; box-shadow:none; }
+    .stat strong { color:#31584b; font-family:Georgia,"Times New Roman",serif; font-size:2rem; font-weight:400; }
+    .question-list { gap:22px; }
+    .question { background:#fffdf8; border:1px solid #ded4c5; border-radius:2px; box-shadow:0 10px 28px rgba(56,46,31,.08); }
+    .question-head { padding:21px 22px 10px; }
+    .q-number { color:#9c6f32; font-family:Georgia,"Times New Roman",serif; font-size:1.15rem; }
+    .q-type { color:#3f6458; background:#e3ede6; border-radius:2px; }
+    .stem { padding:0 22px 14px; color:#2d2b27; font-size:1.1rem; line-height:1.65; }
+    .options { gap:9px; padding:0 22px 22px; }
+    .option { min-height:48px; padding:11px 13px; background:#fbf8f1; border:1px solid #e4dbce; border-radius:2px; }
+    .option:hover { border-color:#9baf9f; background:#eff5ed; }
+    .option input { accent-color:#3f6458; }
+    .option.correct { border-color:#8eb99e; background:#e8f3e9; }
+    .option.wrong { border-color:#d49a8f; background:#fbebe7; }
+    .result { margin:0 22px 22px; padding:17px 18px; border-left:3px solid #3f6458; background:#edf4ed; }
+    .question.checked.is-wrong .result { border-left-color:#a94b38; background:#fbefeb; }
+    .answer-line { color:#585348; }
+    .explanation { color:#4a4943; }
+    .review-panel { margin-top:28px; padding:26px; background:#fffdf8; border:1px solid #ded4c5; border-radius:2px; box-shadow:var(--shadow); }
+    .review-list { gap:14px; }
+    .review-item { padding:15px 16px; border-left:3px solid #a94b38; background:#fbefeb; }
+    .empty { padding:42px; background:#fffdf8; border:1px dashed #c9bba7; }
+    .import-section { color:#f5efe4; background:#1b211c !important; }
+    .import-section .section-head h2 { color:#f6f0e6; }
+    .import-section .muted { color:#bcb6a9; }
+    .import-section .kicker { color:#d7b36c; }
+    .intake-flow { margin:42px 0; background:#4a5146; border:1px solid #4a5146; border-radius:2px; }
+    .intake-step { min-height:238px; padding:28px; background:#252d26; }
+    .step-no { width:32px; height:32px; margin-bottom:46px; color:#1b211c; background:#d7b36c; border-radius:50%; }
+    .intake-step h3 { color:#f4eee3; font-size:1.45rem; }
+    .intake-step p { color:#bdb8ac; }
+    .ai-workspace { background:#4a5146; border:1px solid #4a5146; border-radius:2px; }
+    .upload-stage,.package-stage { padding:30px; background:#252d26; }
+    .dropzone { min-height:250px; color:#bdb8ac; border:1px dashed #839080; border-radius:2px; background:#1c231d; }
+    .dropzone strong { color:#f4eee3; font-family:Georgia,"Songti SC",serif; font-size:1.25rem; }
+    .dropzone.drag { border-color:#d7b36c; background:#303627; }
+    .preview-grid img { border-color:#5b6658; border-radius:2px; }
+    .package-stage ol { color:#bdb8ac; }
+    .manual-entry { margin-top:24px; border-radius:2px; }
+    .footer { color:#cfc6b7; background:#171b18; border-top:1px solid #3b403a; }
+    .footer strong { color:#efe7d8; font-family:Georgia,"Songti SC",serif; font-size:1.1rem; }
+    /* Use the supplied nature reference as the hero atmosphere. The crop removes its original title so study copy remains legible. */
+    .hero { background-image:linear-gradient(105deg,rgba(16,23,18,.88) 0%,rgba(19,29,22,.72) 42%,rgba(25,30,22,.56) 70%,rgba(22,20,16,.78) 100%),url("assets/study-atmosphere.jpg"); background-position:center 54%; background-size:cover; background-repeat:no-repeat; }
+    .hero:before { opacity:.34; background:linear-gradient(90deg,rgba(15,23,18,.14),transparent 58%,rgba(24,22,16,.2)),linear-gradient(90deg,transparent 0 73%,rgba(236,215,173,.11) 73% 73.15%,transparent 73.15% 82%,rgba(236,215,173,.09) 82% 82.15%,transparent 82.15%); }
+    @media (max-width:800px) {
+      .topbar { padding:10px 15px; }
+      body:before { display:none; }
+      .hero { min-height:auto; padding:58px 16px 48px; background-image:linear-gradient(145deg,#172019 0%,#25372b 58%,#30291f 100%); }
+      .hero:before,.hero:after { display:none; }
+      .hero-content { grid-template-columns:1fr; gap:38px; }
+      .hero-ledger { width:100%; }
+      h1 { font-size:3.25rem; line-height:1.04; }
+      .hero-copy > p { font-size:.96rem; }
+      .section { padding:72px 16px; }
+      h2 { font-size:2.65rem; }
+      .section-head { margin-bottom:30px; }
+      .path-grid { grid-template-columns:1fr; }
+      .path-card { min-height:190px; }
+      .path-no { margin-bottom:28px; }
+      .visual-break { grid-template-columns:1fr; }
+      .visual-photo,.visual-photo img { min-height:190px; }
+      .visual-caption { min-height:190px; padding:22px; }
+      .toolbar { align-items:stretch; }
+      .toolbar label,.toolbar select,.toolbar #questionCount,.toolbar button { width:100%; }
+      .stats { grid-template-columns:repeat(2,1fr); }
+      .stat { padding:16px 14px; }
+      .stat strong { font-size:1.65rem; }
+      .question-head { padding:17px 15px 8px; }
+      .stem,.options { padding-left:15px; padding-right:15px; }
+      .stem { font-size:1.02rem; }
+      .result { margin-left:15px; margin-right:15px; }
+      .question { content-visibility:auto; contain-intrinsic-size:auto 600px; }
+      .stem,.option span,.explanation { overflow-wrap:anywhere; }
+      .intake-flow,.ai-workspace { grid-template-columns:1fr; }
+      .intake-step { min-height:175px; }
+      .step-no { margin-bottom:28px; }
+      .upload-stage,.package-stage { padding:22px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#top"><span class="mark">账</span><span>会计学原理 · 题库</span></a>
+    <nav class="nav" aria-label="页面导航"><a href="#path">学习路径</a><a href="#practice">开始答题</a><a href="#wrong">错题复盘</a><a href="#import">照片录入</a></nav>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-inner hero-content">
+        <div class="hero-copy">
+          <div class="eyebrow">第一章至第四章 · 原题训练档案</div>
+          <h1>把会计原理，<em>练成自己的判断力。</em></h1>
+          <p>每一道题都不是孤立的答案，而是一条从概念、规则到判断的学习路径。先练习，再复盘，逐步建立自己的会计语言。</p>
+          <div class="hero-actions"><a class="button primary" href="#practice">开始练习</a><a class="button ghost" href="#import">扩充题库</a></div>
+        </div>
+        <div class="hero-ledger" aria-label="章节题库概况">
+          <div class="ledger-top"><span>ACCOUNTING BANK</span><span>章节练习</span></div>
+          <div class="ledger-score"><strong>219</strong><span>道原题</span></div>
+          <div class="ledger-row"><span>第一章</span><span>18题</span></div>
+          <div class="ledger-row"><span>第二章</span><span>83题</span></div>
+          <div class="ledger-row"><span>第三章</span><span>30题</span></div>
+          <div class="ledger-row"><span>第四章</span><span>88题</span></div>
+          <div class="ledger-row"><span>错题复盘</span><span>自动归纳</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section study-map" id="path">
+      <div class="section-inner">
+        <div class="section-head"><div><div class="kicker">A STUDY ARCHIVE</div><h2>把知识，走成一条路。</h2><p class="muted">会计学习不是只记答案，而是把每一次判断留在自己的学习档案里。</p></div></div>
+        <div class="path-grid" aria-label="会计学习路径">
+          <article class="path-card"><span class="path-no">01 / CONCEPT</span><h3>概念</h3><p>先看题干在问什么，再识别会计对象、职能、要素与基本原则。</p></article>
+          <article class="path-card"><span class="path-no">02 / PRACTICE</span><h3>判断</h3><p>在原题中选择、核对、提交，让抽象规则变成可以执行的判断。</p></article>
+          <article class="path-card"><span class="path-no">03 / REVIEW</span><h3>复盘</h3><p>错题不是终点。回到解析，找到错在概念、条件还是绝对化表达。</p></article>
+        </div>
+        <div class="visual-break" aria-label="学习环境视觉记录">
+          <div class="visual-photo"><img src="assets/study-atmosphere.jpg" alt="安静的临水学习空间局部照片" loading="lazy" decoding="async"></div>
+          <div class="visual-caption"><span>STUDY NOTE / 02</span><h3>留一点空间，给判断发生。</h3><p>视觉参考取自你提供的照片，并裁去原图标题区域。它只承担学习氛围，不进入题目和解析区域。</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="practice">
+      <div class="section-inner">
+        <div class="section-head"><div><div class="kicker">PRACTICE</div><h2>章节练习</h2><p class="muted">作答规则：单选题选择一个，多选题需完整选中，判断题选择“对”或“错”。提交后查看标准答案与解析。</p></div><button class="button light" id="resetBtn" type="button">清空本次答案</button></div>
+        <div class="toolbar"><label for="chapterSelect">当前题库：</label><select id="chapterSelect"><option value="第一章节">第一章节 · 会计概述</option></select><span class="muted" id="questionCount"></span><button class="button light" id="shuffleBtn" type="button">随机排序</button></div>
+        <div class="stats" aria-live="polite"><div class="stat"><strong id="totalStat">18</strong><span>本次题目</span></div><div class="stat"><strong id="answeredStat">0</strong><span>已作答</span></div><div class="stat"><strong id="correctStat">—</strong><span>答对题数</span></div><div class="stat"><strong id="accuracyStat">—</strong><span>正确率</span></div></div>
+        <div id="questionList" class="question-list"></div>
+        <div class="hero-actions"><button class="button dark" id="submitBtn" type="button">提交并查看解析</button></div>
+        <div class="review-panel" id="resultPanel"><h3 id="resultTitle">本次结果</h3><p id="resultText" class="muted"></p><div id="resultWrong" class="review-list"></div></div>
+      </div>
+    </section>
+
+    <section class="section" id="wrong">
+      <div class="section-inner">
+        <div class="section-head"><div><div class="kicker">REVIEW</div><h2>错题复盘</h2><p class="muted">提交后，本次答错的题目会进入解析卡片；这里保留历史错误记录，便于定位知识薄弱点。</p></div><button class="button light" id="clearHistoryBtn" type="button">清除历史错题</button></div>
+        <div id="historyList" class="review-list"></div>
+      </div>
+    </section>
+
+    <section class="section import-section" id="import">
+      <div class="section-inner">
+        <div class="section-head"><div><div class="kicker">QUESTION BANK</div><h2>题库扩展工作台。</h2><p class="muted">选择清晰的原题照片，先在本地检查批次和顺序；随后在 Codex 对话中上传原图，完成题干提取、答案核验、解析编写和章节录入。</p></div></div>
+        <div class="intake-flow" aria-label="题库扩充流程">
+          <article class="intake-step"><span class="step-no">1</span><h3>发送原始照片</h3><p>在当前 Codex 对话中一次上传同一章节的题目照片，并说明章节名称。</p></article>
+          <article class="intake-step"><span class="step-no">2</span><h3>识别与独立核验</h3><p>我逐题恢复题干和选项，先独立求解，再对照截图答案并标出冲突与置信水平。</p></article>
+          <article class="intake-step"><span class="step-no">3</span><h3>录入并交付网站</h3><p>我把新章节写入网站文件并完成检查，同时提供 JSON 备份；重新上传文件后，公开网站同步更新。</p></article>
+        </div>
+        <div class="ai-workspace">
+          <div class="upload-stage">
+            <h3>原题图片批次预检</h3>
+            <p class="muted small">这里仅检查照片数量、缩略图和顺序。静态网页不会自动调用 OCR 或 AI，请在 Codex 对话中上传同一批原图。</p>
+            <div class="dropzone" id="dropzone"><div><strong>选择本章题目照片</strong><br><span class="small">支持 JPG、PNG，可一次选择多张</span><br><button class="button light" id="choosePhotoBtn" type="button">选择照片</button></div></div>
+            <input id="photoInput" type="file" accept="image/*" multiple>
+            <p class="batch-status" id="batchStatus">尚未选择照片。</p>
+            <div class="preview-grid" id="previewGrid"></div>
+          </div>
+          <aside class="package-stage">
+            <div><h3>题库录入标准</h3><ol><li>保持原题题干与选项，不擅自改写。</li><li>答案先独立推导，再与截图或教材口径核对。</li><li>解析说明正确理由、错误选项和易错点。</li><li>有争议的题目标注置信水平和判分口径。</li></ol></div>
+            <div class="package-actions"><button class="button primary" id="copyRequestBtn" type="button">复制给 Codex 的处理要求</button><label class="button ghost" for="importInput">本机预览 JSON 更新包</label><input id="importInput" type="file" accept="application/json" hidden></div>
+          </aside>
+        </div>
+        <details class="manual-entry">
+            <summary>备用：手动新增一道题</summary>
+          <div class="manual-entry-body">
+            <form id="questionForm">
+              <label class="field">所属章节<input id="newChapter" type="text" value="第二章节" required></label>
+              <label class="field">题型<select id="newType"><option value="single">单选题</option><option value="multiple">多选题</option><option value="judge">判断题</option></select></label>
+              <label class="field">题干<textarea id="newStem" required placeholder="完整录入题干"></textarea></label>
+              <label class="field">选项（每行一项，格式：A|选项内容）<textarea id="newOptions" placeholder="A|...&#10;B|...&#10;C|...&#10;D|..."></textarea></label>
+              <label class="field">标准答案（如多选填 ABD；判断填 对 或 错）<input id="newAnswer" type="text" required></label>
+              <label class="field">解析<textarea id="newExplanation" required placeholder="说明正确理由、错误选项和易错点"></textarea></label>
+              <button class="button dark" type="submit">保存到本机题库</button>
+            </form>
+          </div>
+        </details>
+        <div class="hero-actions"><button class="button light" id="exportBtn" type="button">导出本机题库备份</button></div>
+        <p class="small muted">数据说明：GitHub Pages 不具备数据库和安全的 AI 密钥存储能力。本机导入只用于预览；若要让所有访问者都看到新章节，需要把我更新后的 index.html 重新上传到 GitHub。</p>
+      </div>
+    </section>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <footer class="footer"><div class="footer-inner"><strong>会计学原理 · 章节题库</strong><p class="small">适合手机和电脑打开。题库和错题记录保存在本机浏览器；发布到 GitHub Pages 后，仍然不会自动同步到其他设备。</p></div></footer>
+
+  <script src="chapter4-data.js"></script>
+  <script>
+    const baseQuestions = [
+      {id:'c1-q1',type:'multiple',stem:'会计可以从不同的角度来进行考察与认识，会计可以被认为是（ ）。',options:[['A','一种管理的工具'],['B','一个经济信息系统'],['C','一种统计数据'],['D','一种提供信息的技艺'],['E','一种管理活动']],answer:'ABDE',explanation:'本题考查会计的多重属性。会计既是管理工具，也是经济信息系统、提供信息的技艺，同时属于管理活动。<span class="warning">“一种统计数据”把会计信息的结果误当成了会计本身。</span>'},
+      {id:'c1-q2',type:'multiple',stem:'会计除基本职能外，还具有（ ）等职能。',options:[['A','会计决策'],['B','会计考核'],['C','会计分析'],['D','会计预测'],['E','会计预算']],answer:'ABCDE',explanation:'在基本核算和控制之外，会计还可以参与决策、考核、分析、预测和预算等管理活动。记忆方法：<span class="tip">“决考分预算”</span>。'},
+      {id:'c1-q3',type:'multiple',stem:'会计应向会计信息的使用者提供与一个企业的财务状况、经营成果和现金流量等有关的会计信息，目标是（ ）。',options:[['A','反映管理层受托责任履行情况'],['B','反映这个单位的会计控制能力'],['C','有助于会计信息的使用者作出经济决策'],['D','有助于判断这个单位的会计预测能力'],['E','反映这个单位的会计核算能力']],answer:'AC',explanation:'会计目标的核心是：一方面向使用者提供决策有用的信息，另一方面反映管理层受托责任的履行情况。<span class="warning">“会计控制能力、预测能力、核算能力”不是本题所问的会计目标。</span>'},
+      {id:'c1-q4',type:'multiple',stem:'会计按会计主体的性质划分，分支有（ ）。',options:[['A','企业会计'],['B','财务会计'],['C','管理会计'],['D','非营利组织会计'],['E','税务会计']],answer:'AD',explanation:'按会计主体性质，常见分支包括企业会计和非营利组织会计。财务会计、管理会计、税务会计是按工作内容或服务功能等角度划分。<span class="warning">做分类题先看“按什么标准划分”。</span>'},
+      {id:'c1-q5',type:'multiple',stem:'从工作内容来看，会计职业包括（ ）。',options:[['A','会计教学与研究'],['B','企业会计'],['C','政府税务稽查'],['D','审计鉴证与管理咨询'],['E','行政事业单位会计']],answer:'ABDE',explanation:'会计职业的工作内容可包括教学研究、企业会计、审计鉴证与管理咨询、行政事业单位会计等。<span class="warning">税务稽查属于政府执法与监督工作，不属于会计人员工作的通常分类。</span>'},
+      {id:'c1-q6',type:'single',stem:'会计的主要特点之一是（ ）。',options:[['A','以账簿为基本依据'],['B','以凭证为基本依据'],['C','以报表为基本依据'],['D','以发票为基本依据']],answer:'B',explanation:'会计核算必须以合法、真实、完整的会计凭证为基本依据，再据此登记账簿、编制报表。<span class="warning">账簿和报表是后续载体，发票只是部分原始凭证。</span>'},
+      {id:'c1-q7',type:'single',stem:'会计的经济后果观念表明（ ）。',options:[['A','经过会计核算形成的会计信息都是客观的'],['B','经注册会计师审计后的会计信息都是客观的'],['C','会计主体披露的会计信息都是客观的'],['D','会计主体对外提供的会计信息负有法律责任']],answer:'D',explanation:'经济后果观念强调会计信息会影响相关利益者的决策，因此会计主体对外提供的信息承担相应法律责任。<span class="warning">“都是客观的”属于绝对化表述，不能因为经过核算或审计就推出绝对客观。</span>'},
+      {id:'c1-q8',type:'single',stem:'1494年意大利数学家卢卡·帕乔利创立（ ），成为了会计发展史上的一个里程碑。',options:[['A','四柱结算法'],['B','复式记账法'],['C','货币计量法'],['D','价值管理法']],answer:'B',explanation:'1494年，卢卡·帕乔利在其著作中系统介绍了复式记账法，对现代会计发展具有里程碑意义。'},
+      {id:'c1-q9',type:'single',stem:'会计的基本职能是（ ）。',options:[['A','预测和决策'],['B','核算和控制'],['C','管理生产经营活动'],['D','分析和考核']],answer:'B',explanation:'会计的基本职能是核算与监督（在本题选项中对应“核算和控制”）。预测、决策、分析、考核属于会计参与管理的扩展职能。'},
+      {id:'c1-q10',type:'single',stem:'会计的目标是（ ）。',options:[['A','向信息使用者提供可据以作出决策的会计信息'],['B','对经济活动进行核算和控制'],['C','管理生产经营活动'],['D','评价企业的绩效']],answer:'A',explanation:'会计目标首先是向信息使用者提供与决策相关的会计信息。B描述的是基本职能，C、D是管理或评价活动，均不是本题最准确的目标表述。'},
+      {id:'c1-q11',type:'judge',stem:'会计是一种将预计发生的经济活动加工为会计信息的技艺。',options:[['A','对'],['B','错']],answer:'B',explanation:'会计主要对已经发生或已经完成、能够可靠计量的经济活动进行确认、计量、记录和报告。<span class="warning">“预计发生”是预测或预算的对象，不是一般会计核算的对象。</span>'},
+      {id:'c1-q12',type:'judge',stem:'由一个企业提供的会计信息，不属于公共产品。',options:[['A','对'],['B','错']],answer:'B',explanation:'企业提供的财务会计信息供股东、债权人、政府等外部使用者共同使用，具有公共信息产品的特征。题干把它排除在公共产品之外，因此错误。'},
+      {id:'c1-q13',type:'judge',stem:'会计信息的提供者对于提供的会计信息，特别是对外提供的会计信息负有法律责任。',options:[['A','对'],['B','错']],answer:'A',explanation:'会计信息提供者对信息的真实性、完整性和合法性承担相应责任，尤其是对外提供的信息会影响投资、融资和监管决策。'},
+      {id:'c1-q14',type:'judge',stem:'会计应根据不同的用户群体对会计信息的不同需求，提供不同的会计信息。',options:[['A','对'],['B','错']],answer:'B',explanation:'按本次作业的判分口径，本题错误：企业对不同外部信息使用者提供的是统一规范的财务会计信息，而不是分别编制一套不同的财务会计信息。<span class="warning">不要把外部财务报告与内部管理会计报告混为一谈。</span>'},
+      {id:'c1-q15',type:'judge',stem:'会计核算与会计控制是会计的两项基本职能，会计控制是在完成了会计核算后进行的。',options:[['A','对'],['B','错']],answer:'B',explanation:'核算与控制是会计的基本职能，但二者不是先后割裂关系。控制可以嵌入业务和核算过程，强调事前、事中、事后控制。<span class="warning">“完成核算后才控制”把控制窄化成了事后检查。</span>'},
+      {id:'c1-q16',type:'judge',stem:'包括会计政策选择在内的会计职业判断也属于会计决策的范畴。',options:[['A','对'],['B','错']],answer:'A',explanation:'会计政策选择、会计估计和职业判断都会影响确认、计量和报告，属于会计决策活动的一部分，但必须在准则允许的范围内进行。'},
+      {id:'c1-q17',type:'judge',stem:'管理会计是一种决策会计，以会计信息的外部使用者为主要服务对象。',options:[['A','对'],['B','错']],answer:'B',explanation:'管理会计主要服务企业内部管理者，为计划、决策、控制和业绩评价提供信息。外部投资者、债权人等主要是财务会计的服务对象。'},
+      {id:'c1-q18',type:'judge',stem:'注册会计师要在一定的会计师事务所进行执业，可以同时提供审计业务与管理咨询业务。',options:[['A','对'],['B','错']],answer:'B',explanation:'按本次作业的判分口径，本题错误：审计业务要求保持独立性，不能把可能影响独立性的管理咨询服务与同一审计业务简单地同时提供。<span class="warning">考试先抓住“独立性”这个关键词。</span>'}
+    ];
+    const chapterA='第二章节 · 第一组作业';
+    const chapterB='第二章节 · 第二组作业';
+    const chapterC='第三章节 · 第一组作业';
+    const chapterD='第三章节 · 第二组作业';
+    const {chapters:chapter4Chapters,groups:chapter4Groups}=window.CHAPTER4_DATA;
+    const c2Exp=(main,pitfall)=>`${main}<br><span class="warning">易错点：${pitfall}</span>`;
+    const c2Make=(chapter,set,n,type,stem,options,answer,main,pitfall)=>({id:`c2${set}-q${n}`,number:n,chapter,type,stem,options: type==='judge'?[['A','对'],['B','错']]:options,answer,explanation:c2Exp(main,pitfall),richExplanation:true});
+    const c2SpecsA=[
+      [1,'single','会计主体是（ ）。',[['A','一个企业'],['B','企业法人'],['C','对其进行核算的一个特定单位'],['D','法人主体']],'C','会计主体是会计核算服务的特定单位，强调核算范围，不等同于企业法人。','不要把“企业”“法人主体”等法律概念直接代替会计主体。'],
+      [2,'single','企业的会计期间是（ ）。',[['A','自然形成的'],['B','生产经营活动的一个周期'],['C','人为划分的'],['D','营业年度']],'C','会计期间是在持续经营假设基础上，为定期反映经营成果而人为划分的时间段。','营业年度可能是会计期间的一种形式，但不是会计期间的定义。'],
+      [3,'single','企业应当以实际发生的交易或者事项为依据进行会计确认、计量和报告，反映了会计信息质量的（ ）要求。',[['A','可靠性'],['B','谨慎性'],['C','可比性'],['D','实质重于形式']],'A','可靠性要求会计信息以实际发生的交易或事项为依据，如实反映经济事实。','“不高估资产、不低估负债”才是谨慎性的典型表述。'],
+      [4,'single','企业提供的会计信息应当清晰明了，反映了会计信息质量的（ ）要求。',[['A','可靠性'],['B','可理解性'],['C','可比性'],['D','实质重于形式']],'B','可理解性要求会计信息清晰明了，便于使用者理解和使用。','清晰易懂对应可理解性，不是可靠性或可比性。'],
+      [5,'single','对于同一企业不同时期发生的相同或者相似的交易或者事项，应当采用一致的会计政策，不得随意变更，反映了会计信息质量的（ ）要求。',[['A','可靠性'],['B','重要性'],['C','可比性'],['D','实质重于形式']],'C','可比性要求同一企业不同时期、不同企业相同事项的会计信息具有可比基础。','一致性是可比性的基础，但并非任何情况下都绝对禁止变更。'],
+      [6,'single','企业对交易或者事项进行会计确认、计量和报告，不应高估资产或者收益、低估负债或者费用，反映了会计信息质量的（ ）要求。',[['A','谨慎性'],['B','重要性'],['C','可比性'],['D','实质重于形式']],'A','谨慎性要求对可能发生的损失和费用合理预计，不高估资产和收益，不低估负债和费用。','谨慎性是合理谨慎，不能借此故意少计资产或设立秘密准备。'],
+      [7,'single','企业定期对存在可能发生坏账迹象的应收账款计提坏账准备，体现了会计信息的（ ）要求。',[['A','谨慎性'],['B','重要性'],['C','相关性'],['D','实质重于形式']],'A','坏账准备是在有合理依据时对可能发生的信用损失进行预计，体现谨慎性。','计提准备不是随意调节利润，必须有合理的风险依据。'],
+      [8,'single','下列计量属性中，由真实交易形成的是（ ）。',[['A','历史成本'],['B','重置成本'],['C','可变现净值'],['D','公允价值']],'A','历史成本由实际发生的取得交易形成，金额通常容易取得并具有可验证性。','重置成本、可变现净值和公允价值关注当前或未来条件。'],
+      [9,'single','资产和负债按照市场参与者在计量日发生的有序交易中，出售一项资产所能收到或者转移一项负债所需支付的金额计量的会计计量属性是（ ）。',[['A','现值'],['B','公允价值'],['C','历史成本'],['D','重置成本']],'B','公允价值反映计量日市场参与者之间有序交易的价格或计量金额。','公允价值不是企业任意报价，也不是历史取得成本。'],
+      [10,'single','某企业甲材料账面成本为80元，加工成A产品对外估计销售价格为200元，将甲材料加工为A产品估计发生的生产成本为60元，A产品的销售费用和销售税费分别为30元和20元，甲材料的可变现净值为（ ）元。',[['A','90'],['B','80'],['C','150'],['D','200']],'A','可变现净值=预计售价200-至完工估计成本60-销售费用30-相关税费20=90元。','不能只用预计售价减账面成本；要扣除完工、销售和税费支出。'],
+      [11,'multiple','会计信息的可靠性可以从（ ）方面进行评价。',[['A','中立性'],['B','可验证性'],['C','真实性'],['D','预测性'],['E','及时性']],'ABC','可靠性通常从真实性、可验证性和中立性等方面评价。','预测性和及时性属于相关性或信息质量的其他维度，不是可靠性的三个核心方面。'],
+      [12,'multiple','会计信息的相关性可以从（ ）方面进行评价。',[['A','预测价值'],['B','反馈价值'],['C','可验证性'],['D','及时性'],['E','重要性']],'ABD','相关性可体现为信息具有预测价值、反馈价值并能及时提供给使用者。','可验证性主要对应可靠性，不能把所有质量特征混在一起。'],
+      [13,'multiple','下列做法中，有助于提高会计信息可比性的有（ ）。',[['A','同一企业前后各期采用相同的会计政策'],['B','在财务报表中提供以前期间的对比数据'],['C','各企业根据自身需要灵活选择会计政策'],['D','各企业都遵循会计准则的统一规定'],['E','在财务报表中披露企业所采用的重大会计政策']],'ABD','保持会计政策稳定、提供比较数据并遵循统一准则，有助于使用者进行期间和企业间比较。','按题目给定判分口径选择ABD；灵活选择政策会削弱可比性，披露政策本身不等于提高本题所考的可比基础。'],
+      [14,'multiple','在评价某些事项的重要性时，很大程度上取决于会计人员的职业判断，一般来说，（ ）属于重要项目。',[['A','当某一项目可以可靠计量时'],['B','当某一项目可以确认时'],['C','当某一项目的数量达到一定规模时'],['D','当某一项目可以可靠估计时'],['E','当某一事项有可能对决策产生一定影响时']],'CE','重要性与项目的性质和金额有关；达到一定规模或可能影响使用者决策的事项通常需要重点反映。','本题按作业截图判分口径为CE；不要把“可确认、可计量”本身等同于重要性。'],
+      [15,'multiple','为了保证会计信息的及时性，企业要（ ）。',[['A','及时收集整理各种原始单据'],['B','及时进行经济交易'],['C','及时编制财务报表'],['D','及时编制会计预算'],['E','及时将财务报表传递给会计信息的使用者']],'ACE','及时性要求在不损害可靠性的前提下及时收集、处理、编报并传递会计信息。','“及时进行经济交易”不是会计信息及时性的要求，交易本身不能为了报表而提前或延后。'],
+      [16,'multiple','一般认为会计确认需要遵循的标准包括（ ）。',[['A','可定义性'],['B','重要性'],['C','可计量性'],['D','相关性'],['E','可靠性']],'ACDE','会计确认通常要求项目符合要素定义，相关、可计量且能可靠反映。','重要性是信息质量判断的重要因素，但不是本题列示的四项确认标准。'],
+      [17,'multiple','会计计量属性是指计量的会计要素的特性或外在表现形式，包括有（ ）。',[['A','公允价值'],['B','可变现净值'],['C','现值'],['D','历史成本'],['E','重置成本']],'ABCDE','公允价值、可变现净值、现值、历史成本和重置成本均属于常见会计计量属性。','不要把计量属性与会计要素名称混淆。'],
+      [18,'multiple','关于对历史成本的评价，下列说法中正确的有（ ）。',[['A','数据容易取得，操作方便'],['B','相关性强'],['C','能够被核实和验证'],['D','不同会计期间的会计信息可能缺乏可比性'],['E','资产的账面价值可能会脱离实际价值']],'ACDE','历史成本易取得、易操作且可核实，但随时间推移可能滞后，导致账面价值与实际价值偏离。','历史成本的主要优点是可靠、可验证，不是相关性始终最强。'],
+      [19,'multiple','关于对公允价值计量的评价，下列说法中正确的有（ ）。',[['A','可以提高会计信息的相关性'],['B','可能会提高会计信息的可靠性'],['C','容易操纵，可能会被滥用'],['D','可能会降低会计信息的可靠性'],['E','绝大多数情况下，一个项目的公允价值能够很容易地确定']],'ACD','公允价值更贴近市场状况，可能提高相关性；但估值依赖判断或市场不活跃时，也可能降低可靠性并带来操纵风险。','公允价值并非绝大多数情况下都容易确定，不能把“自愿交易价格”直接当成公允价值。'],
+      [20,'multiple','进行会计核算采用的专门方法有（ ）。',[['A','设置账户与复式记账'],['B','填制和审核凭证'],['C','登记账簿与成本计算'],['D','会计确认与会计计量'],['E','财产清查与编制财务报表']],'ABCE','会计核算专门方法包括设置账户、复式记账、凭证、账簿、成本计算、财产清查和编制报表等。','会计确认和计量是核算环节或基本程序，不是本题所列的专门方法组合。'],
+      [22,'judge','法律主体可以成为会计主体，但会计主体不一定能成为法律主体。','A','法律主体通常可以作为独立会计主体，但会计主体也可能只是企业内部部门或集团内部单位。','会计主体的范围不必然等同于法律主体，二者不能画等号。'],
+      [23,'judge','如果没有持续经营这一假设，固定资产的投资成本就只能一次全部计入产品的生产成本。','A','持续经营假设使固定资产成本可以在受益期间分期折旧、分配。若不成立，通常需要按清算等基础重新确定计量和处理。','本题按作业截图判定为“对”，重点是持续经营假设对固定资产后续分配的影响。'],
+      [24,'judge','会计的货币计量假设包含着币值稳定假设。','A','货币计量以货币作为统一尺度，同时通常隐含在可接受范围内币值相对稳定的假设。','货币计量不是只强调人民币，也包含币值稳定的前提。'],
+      [25,'judge','根据权责发生制会计基础，本期售出一批产品，期末款项尚未收到，应把其作为本期收入处理；而对本期按合同规定收到的下期货款，则只能作为本期预收账款处理，不能列作本期收入。','A','权责发生制按收入权利是否在本期实现确认，而不是按现金是否到账确认。下期货款在本期收到时属于预收。','不要把“收到现金”当作确认收入的唯一条件。'],
+      [26,'judge','会计信息质量的可靠性要求企业提供的会计信息应当与财务报表使用者的经济决策需要相关，有助于财务报表使用者对企业过去、现在或者未来的情况作出评价或者预测。','B','题干描述的是相关性要求，而不是可靠性要求。可靠性强调真实、可验证和中立。','看到“经济决策、评价或预测”要优先想到相关性。'],
+      [27,'judge','强调会计信息的可比性要求，就意味着企业对会计政策的确定没有选择权，所有的企业采用绝对一致的会计处理程序和方法。','B','可比性要求在准则框架下保持一致和可比，并不意味着所有企业必须采用绝对一致的程序和方法。','“绝对一致、没有选择权”是典型绝对化陷阱。'],
+      [28,'judge','实质重于形式要求企业应当按照交易或者事项的法律形式进行会计确认、计量和报告。','B','实质重于形式要求按照交易或事项的经济实质，而不是仅按照法律形式进行确认、计量和报告。','题干把“经济实质”偷换成“法律形式”。'],
+      [29,'judge','会计信息质量的谨慎性要求会计人员在会计核算中应尽量低估资产和可能发生的损失、费用。','B','谨慎性要求合理预计风险，不高估资产和收益、不低估负债和费用，不能简单地尽量低估所有项目。','谨慎性不是无条件低估资产和损失，也不允许秘密准备。'],
+      [30,'judge','采用重置成本、可变现净值、现值、公允价值对会计要素进行计量时，应当保证所确定的会计要素金额能够取得并可以可靠计量。','A','替代历史成本的计量属性也必须满足金额能够取得并可靠计量的条件。','计量属性可以不同，但可靠计量这一底线不能取消。'],
+      [31,'judge','会计的工作循环包括分析交易或者事项、编制分录、编制调整前试算平衡表、编制期末调整分录并过账、编制调整后试算平衡表、编制正式财务报表、结账等步骤。','B','本题按作业截图判定为“错”，题干所列步骤及顺序并未完整、准确覆盖会计工作循环的规范表述。','判断工作循环题时要核对步骤是否完整以及先后顺序，不能只看关键词都出现。']
+    ];
+    const c2SpecsB=[
+      [1,'single','蓝天公司的投资者用蓝天公司分配给其的利润购买了一幢自用房子，蓝天公司将其作为公司购买房子这一时期的固定资产记账，该做法不符合（ ）这一会计基本假设。',[['A','及时性'],['B','持续经营'],['C','会计主体'],['D','权责发生制']],'C','会计主体要求把企业与投资者个人的经济活动区分开，不能把投资者个人资产直接作为公司资产。','会计主体解决的是“为谁核算、核算谁”的空间范围问题。'],
+      [2,'single','（ ）假设所明确的是会计核算的时间范围。',[['A','货币计量'],['B','持续经营'],['C','会计主体'],['D','会计分期']],'B','持续经营假设说明企业在可预见未来将继续经营，为资产持续使用和后续核算提供时间基础。','会计分期是把持续经营的过程人为划段，不要与持续经营的时间前提混淆。'],
+      [3,'single','会计以货币作为计量单位，附带了（ ）的假设。',[['A','货币本身价值稳定'],['B','企业持续经营'],['C','会计主体'],['D','企业分期核算']],'A','货币计量假设通常包含币值相对稳定的假设，以便不同期间的货币金额可以比较。','货币计量不等于所有事项都能被完整货币化，也不等于所有交易都用现金结算。'],
+      [4,'single','确定会计人员的立场和核算范围的会计基本假设是（ ）。',[['A','会计主体'],['B','持续经营'],['C','会计分期'],['D','货币计量']],'A','会计主体规定会计核算服务的特定单位，决定会计人员从哪个主体立场记录和报告。','主体强调空间范围，不是时间范围或计量尺度。'],
+      [5,'single','（ ）是持续经营会计假设的必要补充。',[['A','会计主体'],['B','会计分期'],['C','货币计量'],['D','权责发生制']],'B','会计分期是在持续经营前提下人为划分期间，使企业能够定期反映经营成果和财务状况。','没有持续经营，分期核算的常规基础就会改变。'],
+      [6,'single','货币计量假设所包括的含义是（ ）。',[['A','会计以货币作为计量单位'],['B','会计以实物作为计量尺度'],['C','如果企业交易涉及多种货币，需要确立记账本位币'],['D','必须考虑货币价值的波动']],'C','货币计量要求以货币作为主要计量尺度；涉及多种货币时，需要确定记账本位币。','货币是主要计量尺度；本题按作业判分口径选择C。'],
+      [7,'single','企业为合理划分并确定各期经营成果，应采用（ ）作为会计核算基础。',[['A','收付实现制'],['B','实质重于形式原则'],['C','权责发生制'],['D','谨慎性原则']],'C','权责发生制按权利和责任是否发生确认收入和费用，有利于合理划分各期经营成果。','不要按现金收付时间代替权利义务发生时间。'],
+      [8,'single','企业采用的会计处理方法不能随意变更，这体现了会计信息的（ ）质量要求。',[['A','重要性'],['B','可比性'],['C','客观性'],['D','相关性']],'B','同一企业前后期间保持会计政策和处理方法的一致，有助于比较不同时期的信息。','可比性允许在准则规定情形下变更，并非任何变更都被禁止。'],
+      [9,'single','根据会计信息的（ ）质量要求，企业应定期计提坏账准备。',[['A','相关性'],['B','重要性'],['C','谨慎性'],['D','实质重于形式']],'C','坏账准备是对可能发生的信用损失作出的合理预计，体现谨慎性。','谨慎性需要合理依据，不能用来随意调节利润。'],
+      [10,'single','如果企业所提供的会计信息含糊不清，就容易使会计信息的使用者产生歧义，从而降低会计信息的质量，这违背了会计信息的（ ）质量要求。',[['A','可理解性'],['B','相关性'],['C','及时性'],['D','可靠性']],'A','可理解性要求会计信息清晰明了、分类恰当并便于使用者理解。','信息真实不代表表达一定清楚；本题考查的是表达和理解。'],
+      [11,'single','企业进行会计确认、计量和报告，不应仅以交易或者事项的法律形式为依据，这体现了会计信息的（ ）质量要求。',[['A','相关性'],['B','可靠性'],['C','实质重于形式'],['D','可理解性']],'C','实质重于形式要求反映交易或事项的经济实质，而不是只看法律形式。','看到“法律形式”与“经济实质”的对比，直接定位实质重于形式。'],
+      [12,'single','会计信息的相关性质量要求是指企业提供的会计信息应与（ ）相关。',[['A','企业的会计核算'],['B','企业的会计控制'],['C','会计信息使用者的经济决策'],['D','企业的会计监督']],'C','相关性要求会计信息与财务报告使用者的经济决策需要相关，并有助于评价或预测。','服务对象是会计信息使用者，不只限于管理者。'],
+      [13,'single','企业在提供会计信息时，对信息使用者的决策影响不大的次要会计信息可以作适当的简化，这体现了会计信息的（ ）质量要求。',[['A','相关性'],['B','重要性'],['C','谨慎性'],['D','实质重于形式']],'B','重要性允许对不重要事项适当简化，对重要交易或事项单独、详细反映。','“是否影响决策”是判断重要性的关键。'],
+      [14,'single','企业对于已经发生的交易或者事项，不得提前或者延后进行确认、计量和报告，从而使会计信息的使用者可获得相关的信息并据以作出决策，这体现了会计信息的（ ）质量要求。',[['A','重要性'],['B','可比性'],['C','及时性'],['D','相关性']],'C','及时性要求对已经发生的交易或事项及时确认、计量和报告，避免信息失去时效。','及时性不是提前确认或延后确认，而是按规定及时处理已发生事项。'],
+      [15,'single','按照现在购买相同或者类似资产所需支付的现金或者现金等价物金额计量的计量属性是（ ）。',[['A','历史成本'],['B','可变现净值'],['C','现值'],['D','重置成本']],'D','重置成本反映计量日重新取得相同或类似资产所需支付的金额。','“现在购买”是重置成本的关键词，“购置时支付”才是历史成本。'],
+      [16,'single','按照购置时支付的现金或者现金等价物金额，或购置资产时所付对价的公允价值计量的计量属性是（ ）。',[['A','重置成本'],['B','可变现净值'],['C','历史成本'],['D','现值']],'C','历史成本以取得资产时实际支付的金额或所付对价的公允价值计量。','历史成本看取得时点，不看计量日市场价格。'],
+      [17,'single','按照正常对外销售可收到金额，扣除至完工时估计将发生的成本、销售费用及相关税费后的金额计量的计量属性是（ ）。',[['A','历史成本'],['B','重置成本'],['C','可变现净值'],['D','公允价值']],'C','可变现净值=预计售价-至完工成本-销售费用-相关税费。','可变现净值不是售价，也不是公允价值，必须逐项扣减。'],
+      [18,'single','资产按照预计从其持续使用和最终处置中所产生的未来净现金流入量的折现金额计量的会计计量属性是（ ）。',[['A','现值'],['B','公允价值'],['C','可变现净值'],['D','重置成本']],'A','现值是把未来净现金流量按适当折现率折算为计量日金额。','“未来现金流入量折现”是现值的核心表述。'],
+      [19,'single','会计确认所要明确的是会计对发生的交易或事项可否作为会计要素进行核算的（ ）问题。',[['A','定性'],['B','定量'],['C','程序'],['D','方法']],'A','会计确认首先判断交易或事项是否符合会计要素定义以及确认条件，属于定性判断。','确认回答“是什么、能否确认”，计量回答“金额是多少”。'],
+      [20,'single','会计核算工作循环（ ）。',[['A','不包括会计主体日常的会计核算工作内容'],['B','包括会计主体日常的会计核算工作内容'],['C','既包括会计主体日常的会计核算工作内容，又包括会计主体在会计期末的会计核算工作内容'],['D','包括会计主体在会计期末的会计核算工作内容']],'C','会计工作循环既包括日常凭证、账簿等核算，也包括期末调整、结账和报告。','不要把会计工作循环缩减为日常或期末某一个环节。'],
+      [21,'multiple','会计核算的基本假设包括（ ）。',[['A','会计主体'],['B','实质重于形式'],['C','持续经营'],['D','会计分期'],['E','货币计量']],'ACDE','会计主体、持续经营、会计分期和货币计量是会计核算的基本假设。','实质重于形式属于会计信息质量要求，不是四项基本假设之一。'],
+      [22,'multiple','作为会计主体应具备的基本条件包括（ ）。',[['A','法人资质'],['B','独立纳税'],['C','具有一定的经济资源'],['D','有独立的生产经营活动'],['E','进行独立核算']],'CDE','会计主体应具有一定经济资源，能够开展相对独立的生产经营活动并进行独立核算。','会计主体不必然具有法人资质或独立纳税资格。'],
+      [23,'multiple','货币计量假设所包括的基本含义有（ ）。',[['A','以货币作为唯一的计量尺度'],['B','以货币作为主要的计量尺度'],['C','假设币值是稳定的'],['D','必须考虑货币价值的波动'],['E','如果企业交易涉及多种货币，需要确立记账本位币']],'BCE','货币计量以货币作为主要尺度，隐含币值相对稳定，涉及多种货币时要确立记账本位币。','“主要”不等于“唯一”；本题按作业判分口径不选择D。'],
+      [24,'multiple','在会计核算中可以采用多种量度，如（ ）。',[['A','货币量度'],['B','实物量度'],['C','劳动量度'],['D','空间量度'],['E','时间量度']],'ABC','会计核算以货币量度为主，也可以辅助使用实物量度和劳动量度。','空间量度和时间量度不是本题考查的会计计量尺度。'],
+      [25,'multiple','会计分期假设对于会计程序和方法的确定具有极大的影响。由于会计分期（ ）。',[['A','产生了企业的收入和费用归属于哪个会计期间的问题'],['B','企业应该以收付实现制为核算基础'],['C','要求不同会计期间采用一致的会计方法'],['D','企业可以不再考虑持续经营问题'],['E','必然要确定费用和收入在各会计期间的归属问题']],'ACE','会计分期把连续经营过程划分为期间，因此产生收入费用跨期归属和方法一致性问题。','会计分期是持续经营的补充，不会使企业改用收付实现制或取消持续经营。'],
+      [26,'multiple','采用权责发生制基础，就需要在会计期末对一些（ ）进行调整，正确划分归属期，以便准确计算各期的收入、费用以及利润或亏损。',[['A','预收的收入项目'],['B','预付的费用项目'],['C','已收的收入项目或已付的费用项目'],['D','应付的费用项目'],['E','应收的收入项目']],'ABDE','权责发生制需要通过期末调整把预收、预付、应收和应付项目归入正确期间。','已收的收入项目或已付的费用项目不当然属于本题所考的期末跨期调整项目。'],
+      [27,'multiple','在收付实现制会计基础下，在进行会计核算时不必考虑（ ）问题。',[['A','预收收入'],['B','预付费用或应付费用'],['C','应收收入'],['D','已付费用'],['E','已收收入']],'ABC','收付实现制以现金收支作为确认基础，不必像权责发生制那样调整预收收入、预付或应付费用和应收收入。','已付费用和已收收入本来就是收付实现制直接关注的现金收支。'],
+      [28,'multiple','会计信息质量特征包括（ ）。',[['A','可比性'],['B','相关性'],['C','可靠性'],['D','配比性'],['E','可理解性']],'ABCE','可比性、相关性、可靠性和可理解性是会计信息质量要求的重要内容。','配比性是收入费用确认和计量中的原则，不是本题列示的主要质量特征。'],
+      [29,'multiple','在会计核算中，能够体现谨慎性要求的会计方法有（ ）。',[['A','计提坏账准备'],['B','对固定资产进行加速折旧'],['C','成本与可变现净值孰低计价期末存货'],['D','对固定资产按历史成本计价'],['E','将已付费用进行跨期摊配']],'ABC','坏账准备、加速折旧和存货成本与可变现净值孰低计量，都是在有依据时合理预计风险的做法。','历史成本计价和跨期摊配不构成本题所考的谨慎性典型方法。'],
+      [30,'multiple','下列各项中，体现实质重于形式质量要求的有（ ）。',[['A','无形资产计提减值准备'],['B','采用加速折旧法对固定资产计提折旧'],['C','将企业持有的期限短、流动性强、易于转换为已知金额现金、价值变动风险很小的投资视为现金等价物'],['D','将以融资租赁方式租入的资产视为企业资产，列入资产负债表'],['E','确认金额能够可靠估计的很可能发生的未决诉讼损失']],'CD','融资租赁资产按经济实质列入企业资产，符合实质重于形式；满足条件的短期高流动性投资视为现金等价物也体现了实质判断。','要看经济实质是否与法律形式不一致，不是看到任何减值、折旧或预计损失就选。'],
+      [31,'multiple','一般认为会计确认需要遵循（ ）四项标准。',[['A','可定义性'],['B','相关性'],['C','可计量性'],['D','可比性'],['E','可靠性']],'ABCDE','会计确认通常要求项目符合要素定义，且相关、可计量、可靠并具有可比基础；本题按作业截图判分选择ABCDE。','本题保留截图的判分口径，答题时按题库标准答案完整匹配。'],
+      [32,'multiple','下列属于历史成本计量表述的有（ ）。',[['A','资产按购置时支付的现金或现金等价物金额计量'],['B','负债按承担现时义务的合同金额计量'],['C','负债按承担现时义务实际收到的款项或资产金额计量'],['D','资产按购置资产时所付对价的公允价值计量'],['E','负债按日常活动中为偿还负债预期需要支付的现金或现金等价物金额计量']],'ABCDE','历史成本下，资产通常按取得时支付金额或对价公允价值计量，负债按承担义务时收到或约定的金额以及相关实际金额计量。','要抓住“取得时、承担义务时、实际收到或合同金额”等历史时点表述。'],
+      [33,'multiple','重置成本计量下，相关表述有（ ）。',[['A','资产按购置时支付金额计量'],['B','负债按未来现金流量折现计量'],['C','资产按现在购买相同或类似资产所需支付金额计量'],['D','资产按正常销售可收到金额计量'],['E','负债按现在偿还该项债务所需支付金额计量']],'CE','重置成本反映当前重新取得相同或类似资产的金额，负债反映当前偿还债务所需金额。','“现在购买、现在偿还”是重置成本关键词；未来折现属于现值。'],
+      [34,'multiple','现值计量下，相关表述有（ ）。',[['A','资产按购置时成本计量'],['B','资产按现在购买成本计量'],['C','负债按合同金额计量'],['D','资产按未来净现金流入量折现金额计量'],['E','负债按未来净现金流出量折现金额计量']],'DE','现值将未来净现金流入或流出按适当折现率折算为计量日金额。','题干出现“未来”和“折现”时，优先判断为现值。'],
+      [35,'multiple','关于资产公允价值的确定，下列论述正确的有（ ）。',[['A','按该资产的账面价值确定'],['B','根据公平交易中资产的销售协议价格确定'],['C','可按该资产的市场价格确定'],['D','可参考同行业类似资产的最近交易价格确定'],['E','运用估价技术，采用估价模型计算确定']],'BCDE','公允价值可参考公平交易协议价、市场价格、类似资产近期交易价格或合理估价技术。','账面价值是企业账面记录，不等于计量日市场参与者之间的公允价值。'],
+      [36,'judge','进行会计核算首先需要明确会计主体，一个企业只能有一个会计主体。','B','会计主体不等于一个企业只能对应一个主体，一个企业内部部门、分支机构或集团内部单位也可能分别作为会计主体。','“只能有一个”是绝对化表述；企业和会计主体不是一一对应。'],
+      [37,'judge','会计主体假设的意义在于规定会计核算的空间范围。','A','会计主体明确会计核算服务的特定单位和边界，规定核算的空间范围。','空间范围对应会计主体，时间范围对应持续经营或会计分期。'],
+      [38,'judge','有足够证据证明会计主体无法履行义务时，持续经营假设不再成立。','A','如果主体不能持续履行义务、持续经营的基础已经破坏，就不能继续按持续经营假设进行常规核算。','持续经营是合理假设，不是企业永远不会终止。'],
+      [39,'judge','会计分期假设不会影响会计程序和方法的确定。','B','会计分期会影响收入费用归属、期末调整、折旧和报表编制等会计程序与方法。','分期不是简单切日期，会直接影响跨期确认和调整。'],
+      [40,'judge','会计核算中企业只能用货币作为计量单位。','B','会计以货币量度为主要尺度，也可辅助使用实物量度和劳动量度。','“主要”不等于“只能”。'],
+      [41,'judge','产品销售一批价款100万元，企业要等收到款项时再确认收入，违反权责发生制。','A','权责发生制按收入权利是否实现确认，销售成立并满足确认条件时不能仅因未收款而推迟确认。','现金尚未收到通常形成应收款，不自动推迟收入确认。'],
+      [42,'judge','企业以权责发生制为基础，就意味着完全不采用收付实现制。','B','企业以权责发生制为主要基础，并不意味着现金流量等特定场景完全不采用收付实现制口径。','“完全不采用”属于绝对化表达。'],
+      [43,'judge','根据可靠性要求，一切会计记录都要有凭证来证明。','A','可靠性要求会计信息真实、可验证并有依据，会计记录应以合法、真实、完整的会计凭证等资料为基础。','可靠性不能靠主观判断替代证据。'],
+      [44,'judge','可比性要求会计程序和方法一经选定不得变更。','B','可比性要求保持一致并增强可比，但在准则规定情形下可以变更会计政策或方法并充分说明。','“一经选定不得变更”把一致性绝对化。'],
+      [45,'judge','实质重于形式要求按照经济实质而非仅按照法律形式进行确认、计量和报告。','A','该要求强调交易或事项的经济实质，法律形式不能掩盖实际控制、风险和报酬等经济关系。','关键是“而非仅按照法律形式”。'],
+      [46,'judge','重要性在很大程度上取决于会计人员的职业判断，同一事项在不同企业重要性可能不同。','A','重要性同时受项目性质和金额影响，需要职业判断；同一事项在不同企业的影响程度可能不同。','重要性不是固定金额标准，要结合具体环境判断。'],
+      [47,'judge','重要交易事项应单独详细反映，不重要事项可以合并、粗略反映。','A','重要性要求重要事项单独、详细反映；不重要事项在不影响使用者决策的前提下可以适当简化。','简化的前提是不能影响报表使用者的决策。'],
+      [48,'judge','如果会计信息的省略或错报会影响财务报表使用者的决策，该信息具有重要性。','A','信息的省略或错报可能影响使用者决策时，该信息在性质或金额上具有重要性。','重要性判断要落到“是否影响决策”。'],
+      [49,'judge','谨慎性要求充分估计未来风险和损失，不多计负债或费用，不少计资产或收益，但不得设立秘密准备。','B','本题按作业截图判定为“错”：谨慎性要求合理预计，不是无条件“充分估计一切风险”；同时不得少计负债费用或设立秘密准备。','本题保留作业判分口径；复习时区分“合理谨慎”与“无条件充分估计”。'],
+      [50,'judge','可理解性要求会计信息清晰明了、易于理解，否则会影响信息有用性。','A','可理解性要求会计信息分类、汇总和列报清晰，便于具有合理知识的使用者理解。','可理解性不是把重要信息删掉，而是用清楚方式表达。'],
+      [51,'judge','会计确认在审核原始凭证、编制记账凭证时进行，即根据原始凭证确认会计要素后编制记账凭证。','A','会计人员审核原始凭证并编制记账凭证时，需要判断交易是否符合会计要素定义和确认条件，体现会计确认。','确认不是只看凭证形式，还要判断经济实质与确认条件。'],
+      [52,'judge','历史成本计量下，资产可以按照购置资产时所付对价的公允价值计量。','A','历史成本下，资产可以按购置时支付的现金或现金等价物金额，或购置时所付对价的公允价值计量。','这里的公允价值是取得日对价的计量基础，不是以后任意时点的市价。'],
+      [53,'judge','只要交易双方自愿进行资产交换或债务清偿，金额计量就属于公允价值计量。','B','公允价值还要求公平交易、市场参与者和计量日等限定；双方自愿并不足以自动构成公允价值。','“自愿交易”只是必要条件之一，不能单独推出公允价值。']
+    ];
+    const c2SpecsC=[
+      [1,'multiple','根据会计等式，不会发生（ ）这一类会计事项。',[['A','资产增加，负债减少，所有者权益不变'],['B','资产不变，负债增加，所有者权益增加'],['C','资产有增有减，权益不变'],['D','债权人权益增加，所有者权益减少，资产不变'],['E','资产不变，负债有增有减，权益不变']],'AB','会计等式要求资产总额始终等于负债与所有者权益之和。A使左边增加、右边减少；B使右边增加而左边不变，均破坏等式，因此不会发生。','判断经济业务能否发生，必须同时检查等式左右两边的增减方向和金额。'],
+      [2,'multiple','下列各项会计事项中，能引起资产和所有者权益同时增加的有（ ）。',[['A','盈余公积金转增资本'],['B','提取盈余公积'],['C','收到投资人的投资款存入银行'],['D','收到投资人投入的固定资产'],['E','收到银行借款']],'CD','收到投资款或投入的固定资产，都会使企业资产增加，同时使实收资本等所有者权益增加。','盈余公积转增资本和提取盈余公积都只是所有者权益内部变化；银行借款增加的是负债。'],
+      [3,'multiple','（ ），可能导致一项资产的增加。',[['A','一项资产的减少'],['B','一项负债的增加'],['C','一项所有者权益的增加'],['D','一项负债的减少'],['E','一项收入的取得']],'ABCE','资产内部一增一减、形成负债、接受所有者投入或取得收入，都可能带来某项资产增加。','负债减少通常需要付出资产，通常表现为资产减少，而不是资产增加。'],
+      [4,'single','某企业资产总额为100万元，负债为20万元，所有者权益应为（ ）万元。',[['A','100'],['B','20'],['C','120'],['D','80']],'D','根据资产＝负债＋所有者权益，所有者权益＝100－20＝80万元。','求所有者权益时应以资产减负债，不能把二者相加。'],
+      [5,'single','基本会计等式是（ ）。',[['A','收入－费用＝利润'],['B','资产＝负债＋所有者权益'],['C','资产＝负债＋所有者权益＋利润'],['D','资产＋费用＝负债＋所有者权益＋收入']],'B','基本会计等式反映企业某一时点的财务状况，即资产＝负债＋所有者权益。','收入－费用＝利润是经营成果等式，不是基本会计等式。'],
+      [6,'single','某公司购入不需安装即可使用的机器设备一台计50 000元，款项尚未支付。这项业务的发生，意味着（ ）。',[['A','资产增加50 000元，负债减少50 000元'],['B','资产增加50 000元，负债增加50 000元'],['C','资产减少50 000元，负债减少50 000元'],['D','资产减少50 000元，负债增加50 000元']],'B','设备达到可使用状态使固定资产增加50 000元；款项尚未支付形成应付账款，使负债同时增加50 000元。','“尚未支付”不是资产减少，而是形成一项负债。'],
+      [7,'single','某公司的负债总额为1 500万元，所有者权益总额为4 000万元，以银行存款归还到期借款40万元后，该公司的资产总额为（ ）万元。',[['A','5 540'],['B','5 460'],['C','4 040'],['D','1 560']],'B','归还前资产＝1 500＋4 000＝5 500万元。用银行存款偿还借款使资产和负债各减少40万元，归还后资产为5 460万元。','先用会计等式求归还前资产，再处理偿债造成的资产、负债同减。'],
+      [8,'single','下列会计事项中，会引起企业所有者权益总额减少的事项为（ ）。',[['A','提取盈余公积'],['B','向其他单位投资'],['C','宣告分派利润'],['D','缴纳税金']],'C','宣告分派利润会形成应付股利，同时减少未分配利润，因此所有者权益总额减少。','提取盈余公积是所有者权益内部结转；对外投资是资产形态变化。'],
+      [9,'single','某公司的资产负债情况为：货币资金20万元，机器设备价值100万元，办公及生产厂房价值160万元，银行借款20万元，应付供货方款项5万元，预收购货方款项5万元。公司的净资产为（ ）万元。',[['A','200'],['B','270'],['C','250'],['D','260'],['E','280']],'C','资产合计＝20＋100＋160＝280万元；负债合计＝20＋5＋5＝30万元；净资产＝280－30＝250万元。','预收款项在尚未履约时属于负债，不能从负债中漏掉。'],
+      [10,'single','下列会计事项中，使会计等式两边总金额不发生变化的是（ ）。',[['A','用银行存款偿还银行借款'],['B','用银行存款购买原材料'],['C','收到投资者投入的固定资产'],['D','收到一笔预收货款，存入银行']],'B','用银行存款购买原材料属于资产内部一减一增，资产总额、负债和所有者权益总额均不变。','偿还借款使两边同减；接受投资或收到预收款使两边同增。'],
+      [11,'judge','资产与负债之差就是净资产。','A','净资产即企业资产扣除负债后的剩余权益，在金额上等于所有者权益。','净资产不是某项具体资产，而是资产总额减负债总额后的余额。'],
+      [12,'judge','所有者权益和负债都是企业资产的来源。','A','企业资产的资金来源可分为债权人投入形成的负债和所有者投入及经营积累形成的所有者权益。','负债和所有者权益都是资金来源，但二者的权利性质、偿还义务不同。'],
+      [13,'judge','不论发生何种经济业务，都不会改变会计等式的恒等性。','A','任何能够确认和记录的经济业务都会按相等金额影响会计等式的一方或双方，因此等式始终保持平衡。','业务会改变各项目或总额，但不会破坏会计等式本身。'],
+      [14,'judge','随着收入项目金额的增加，负债项目金额也会等量增加。','B','收入增加通常导致资产增加或负债减少，并使所有者权益增加，不是必然导致负债等量增加。','把收入增加机械理解成负债增加，忽略了收入对所有者权益的影响。']
+    ];
+    const c2SpecsD=[
+      [1,'multiple','下列各项中，应确认为企业资产的有（ ）。',[['A','购入的专利技术'],['B','融资租入的固定资产'],['C','计划下个月购入的材料'],['D','已霉烂变质无使用价值的存货'],['E','客户尚未支付的购货款']],'ABE','购入的专利技术、按教材口径融资租入的固定资产以及应收客户的购货款，均由过去事项形成、由企业控制并预期带来经济利益。','计划购买尚未形成现实资源；已无使用价值的存货不能继续带来经济利益。'],
+      [2,'multiple','下列各项中，属于企业流动资产的有（ ）。',[['A','预收账款'],['B','应收账款'],['C','预付账款'],['D','应付账款'],['E','存货']],'BCE','应收账款、预付账款和存货通常在一个正常营业周期内变现、出售或耗用，属于流动资产。','预收账款和应付账款属于负债，不因名称中带“账款”就归入资产。'],
+      [3,'multiple','下列关于所有者权益的表述中，正确的有（ ）。',[['A','所有者权益是指企业资产扣除负债后由所有者享有的剩余权益'],['B','所有者权益的金额等于资产减去负债后的余额'],['C','所有者权益也称为净资产'],['D','所有者权益包括实收资本、资本公积、盈余公积和未分配利润'],['E','所有者权益包括实收资本、资本公积、其他综合收益、盈余公积和留存收益']],'ABC','A、B、C准确说明了所有者权益的定义、金额关系和净资产属性。本题按作业截图判分口径选择ABC。','D、E在本题口径下被视为分类表述不严谨或存在范围交叉；答题时按截图标准答案作答。'],
+      [4,'multiple','下列属于反映企业经营成果的会计要素有（ ）。',[['A','资产'],['B','利润'],['C','收入'],['D','所有者权益'],['E','费用']],'BCE','收入、费用和利润反映企业一定期间的经营成果，属于动态会计要素。','资产、负债和所有者权益反映某一时点的财务状况。'],
+      [5,'multiple','下列关于利润的表述中，正确的有（ ）。',[['A','利润是企业在一定会计期间的经营成果'],['B','企业的营业利润是营业收入减去营业成本后的净额'],['C','企业的利润总额不包括营业外收入'],['D','企业的利润总额为营业利润与直接计入当期利润的利得和损失之和'],['E','净利润等于利润总额减去所得税费用']],'ADE','利润反映一定期间的经营成果；利润总额由营业利润加减直接计入当期利润的利得和损失形成；净利润为利润总额减所得税费用。','营业利润并非只扣营业成本，还涉及税金、期间费用、投资收益等；利润总额包括营业外收支影响。'],
+      [6,'multiple','下列关于企业会计要素的表述中，正确的有（ ）。',[['A','会计要素是对会计对象的基本分类'],['B','会计要素按其性质分为资产、负债、所有者权益、收入、费用和利润'],['C','资产、负债和所有者权益属于静态会计要素'],['D','收入、费用和利润属于动态会计要素'],['E','有关会计要素金额的变动是由企业发生的会计事项引起的']],'ABCDE','五项表述分别说明了会计要素的含义、六项分类、静态与动态分类以及会计事项对要素金额的影响，均正确。','静态要素看时点财务状况，动态要素看期间经营成果。'],
+      [7,'multiple','下列论述中，属于正确的有（ ）。',[['A','收入是指导致企业所有者权益增加的、与所有者投入资本无关的经济利益的总流入'],['B','所有者权益增加一定表明企业获得了收入'],['C','狭义的收入不包括企业的营业外收入'],['D','收入按照业务的性质，可分为销售商品收入、提供劳务收入和让渡资产使用权收入'],['E','收入按照企业从事日常活动的内容，可分为营业收入、投资收益与其他收益']],'CDE','按本次作业口径，狭义收入不包括非日常活动形成的营业外收入；C、D、E属于教材对收入范围和分类的表述。','A遗漏“日常活动中形成”等关键限定；所有者投入也会增加所有者权益，因此B错误。'],
+      [8,'single','下列关于资金的论述中，属于不正确的论述是（ ）。',[['A','资金从静态看，反映为各种形态的资产'],['B','资金从动态看，其形态总是处于不断的变动之中，从而形成资金的运动'],['C','制造业企业在采购原材料过程中，资金通常由货币资金形态转化为储备资金形态'],['D','制造业企业在产品生产过程中，资金通常由生产资金形态转化为货币资金形态']],'D','生产过程中，储备资金通常转化为生产资金，再转化为成品资金；销售并收款后才进一步转化为货币资金。','不要把生产过程与销售、收款过程合并，生产完成首先形成成品资金。'],
+      [9,'single','下列不属于流动负债的是（ ）。',[['A','应付账款'],['B','预付账款'],['C','在1年内的一个营业周期内应偿还的债务'],['D','将于1年内到期的长期借款']],'B','预付账款是企业预先支付、未来获得商品或服务的权利，属于流动资产，不是流动负债。','“预付”与“预收”方向相反：预付通常是资产，预收通常是负债。'],
+      [10,'single','下列关于费用要素的论述中，属于不正确的是（ ）。',[['A','费用是在企业的日常活动中产生'],['B','费用会引起所有者权益的增减'],['C','费用可能导致资产的减少'],['D','费用可能导致负债的增加']],'B','费用会导致经济利益流出，并引起所有者权益减少，但不包括向所有者分配利润等事项。','费用对所有者权益的影响方向是减少，不是可增可减。'],
+      [11,'judge','在制造业企业的资金运动中，随着企业销售产品取得销售收入，资金形态直接由成品资金转化为货币资金。','B','若企业赊销产品，成品资金会先转化为应收账款等结算资金，收款后才转为货币资金，因此不一定直接转化。','题干中的“直接”过于绝对，要考虑赊销情形。'],
+      [12,'judge','只要企业拥有某项财产物资的所有权就能将其确认为资产。','B','确认资产还要满足由过去事项形成、企业控制、预期带来经济利益以及相关确认条件，拥有所有权本身并不充分。','资产判断强调控制和经济利益，不应只看法律所有权。'],
+      [13,'judge','负债不仅指现时已经存在的债务责任，还包括某些将来可能发生的、偶然事项形成的债务责任。','B','负债是由过去交易或事项形成的现时义务，仅仅可能在未来发生的义务不符合负债定义。','预计负债也必须源于过去事项形成的现时义务，不能把所有未来可能事项都列为负债。'],
+      [14,'judge','所有者权益是指企业投资人对企业资产的所有权。','B','所有者权益是资产扣除负债后由所有者享有的剩余权益，不是对企业某项具体资产的直接所有权。','企业资产由企业控制，投资人享有的是剩余权益。'],
+      [15,'judge','直接计入当期利润的利得，即企业非日常活动发生的营业外收入，不符合会计要素中的收入定义。','A','收入来源于企业日常活动；非日常活动产生、直接计入当期利润的利得不属于收入要素。','利得会影响利润和所有者权益，但不能因此等同于收入。'],
+      [16,'judge','利润包括收入减去费用后的净额、直接计入当期利润的利得和损失等。','A','利润既包括收入减费用后的净额，也包括直接计入当期利润的利得和损失。','利润的构成不限于营业收入减营业费用，还要考虑直接计入当期利润的利得和损失。']
+    ];
+    const buildC2=(set,chapter,specs)=>specs.map(spec=>{ if(spec[1]==='judge'){ const [n,type,stem,answer,main,pitfall]=spec; return c2Make(chapter,set,n,type,stem,null,answer,main,pitfall); } const [n,type,stem,options,answer,main,pitfall]=spec; return c2Make(chapter,set,n,type,stem,options,answer,main,pitfall); });
+    const chapter2Questions=[...buildC2('a',chapterA,c2SpecsA),...buildC2('b',chapterB,c2SpecsB),...buildC2('c',chapterC,c2SpecsC),...buildC2('d',chapterD,c2SpecsD)];
+    const chapter4Questions=chapter4Groups.flatMap((specs,index)=>buildC2(`4${index+1}`,chapter4Chapters[index],specs));
+    const storageKey='accounting-question-bank-v1'; const historyKey='accounting-wrong-history-v1';
+    let customQuestions=[]; let activeQuestions=[]; let lastSubmitted=false; let selectedPhotoFiles=[];
+    const $=s=>document.querySelector(s);
+    const typeName={single:'单选题',multiple:'多选题',judge:'判断题'};
+    function loadData(){ try{customQuestions=JSON.parse(localStorage.getItem(storageKey)||'[]');}catch{customQuestions=[];} }
+    function allQuestions(){ return [...baseQuestions,...chapter2Questions,...chapter4Questions,...customQuestions]; }
+    function answerText(q){ return q.type==='judge' ? (q.answer==='A'?'对':'错') : q.answer; }
+    function selectedAnswer(q){ const nodes=[...document.querySelectorAll(`[name="${q.id}"]:checked`)]; if(q.type==='multiple') return nodes.map(n=>n.value).sort().join(''); return nodes[0]?.value||''; }
+    function renderChapters(){ const names=[...new Set(allQuestions().map(q=>q.chapter||'第一章节'))]; const select=$('#chapterSelect'); const old=select.value; select.innerHTML=names.map(n=>`<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join(''); if(names.includes(old)) select.value=old; }
+    function renderQuestions(){ const chapter=$('#chapterSelect').value; activeQuestions=allQuestions().filter(q=>(q.chapter||'第一章节')===chapter); $('#questionCount').textContent=`共 ${activeQuestions.length} 题`; $('#totalStat').textContent=activeQuestions.length; $('#questionList').innerHTML=activeQuestions.map((q,i)=>questionHTML(q,i)).join(''); $('#answeredStat').textContent='0'; $('#correctStat').textContent='—'; $('#accuracyStat').textContent='—'; lastSubmitted=false; $('#resultPanel').classList.remove('show'); }
+    function questionHTML(q,i){ const inputType=q.type==='multiple'?'checkbox':'radio'; const explanation=q.richExplanation||q.id.startsWith('c1-')?q.explanation:escapeHtml(q.explanation||'暂无解析，请在题库录入时补充。'); return `<article class="question" data-id="${q.id}"><div class="question-head"><div><span class="q-number">${q.number||i+1}.</span> <span class="muted">${escapeHtml(q.chapter||'第一章节')}</span></div><span class="q-type">${typeName[q.type]}</span></div><p class="stem">${escapeHtml(q.stem)}</p><div class="options">${q.options.map(o=>`<label class="option"><input type="${inputType}" name="${q.id}" value="${escapeHtml(o[0])}"><span><strong>${escapeHtml(o[0])}.</strong> ${escapeHtml(o[1])}</span></label>`).join('')}</div><div class="result"><div class="answer-line">标准答案：<span class="right">${escapeHtml(answerText(q))}</span><span class="your-wrap"> · 你的答案：<span class="your"></span></span></div><p class="explanation">${explanation}</p></div></article>`; }
+    function escapeHtml(value){ return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+    function markResults(){ let correct=0,answered=0; const wrong=[]; activeQuestions.forEach(q=>{ const card=document.querySelector(`[data-id="${q.id}"]`); const your=selectedAnswer(q); if(your)answered++; const ok=your===q.answer; if(ok) correct++; else wrong.push({q,your}); card.classList.add('checked'); card.classList.toggle('is-wrong',!ok); card.querySelector('.your').textContent=your?answerText({...q,answer:your}):'未作答'; card.querySelectorAll('.option').forEach(label=>{ const input=label.querySelector('input'); label.classList.toggle('correct',q.answer.includes(input.value)); label.classList.toggle('wrong',input.checked&&!q.answer.includes(input.value)); }); }); const rate=activeQuestions.length?Math.round(correct/activeQuestions.length*100):0; $('#answeredStat').textContent=answered; $('#correctStat').textContent=correct; $('#accuracyStat').textContent=rate+'%'; $('#resultTitle').textContent=rate===100?'全部答对，继续保持。':`本次答对 ${correct} / ${activeQuestions.length} 题`; $('#resultText').textContent=`正确率 ${rate}%。建议先看红色错题，再回到题干重新说出判断理由。`; $('#resultWrong').innerHTML=wrong.length?wrong.map(({q,your})=>`<div class="review-item"><strong>${escapeHtml(q.stem)}</strong><br>你的答案：${your?escapeHtml(answerText({...q,answer:your})):'未作答'}；正确答案：${escapeHtml(answerText(q))}</div>`).join(''):'<div class="review-item" style="border-left-color:var(--green);background:#eef9f1"><strong>本次没有错题。</strong>请继续用自己的话解释每个选项。</div>'; $('#resultPanel').classList.add('show'); lastSubmitted=true; saveHistory(wrong); document.querySelector('#resultPanel').scrollIntoView({behavior:'smooth',block:'start'}); }
+    function saveHistory(wrong){ if(!wrong.length)return; let old=[]; try{old=JSON.parse(localStorage.getItem(historyKey)||'[]');}catch{}; const merged=[...wrong.map(({q,your})=>({id:q.id,stem:q.stem,your:your?answerText({...q,answer:your}):'未作答',answer:answerText(q),time:new Date().toLocaleString('zh-CN')})),...old]; localStorage.setItem(historyKey,JSON.stringify(merged.slice(0,80))); renderHistory(); }
+    function renderHistory(){ let list=[]; try{list=JSON.parse(localStorage.getItem(historyKey)||'[]');}catch{}; $('#historyList').innerHTML=list.length?list.map(x=>`<div class="review-item"><strong>${escapeHtml(x.stem)}</strong><br>你的答案：${escapeHtml(x.your)}；正确答案：${escapeHtml(x.answer)}<br><span class="small muted">记录时间：${escapeHtml(x.time)}</span></div>`).join(''):'<div class="empty">还没有历史错题。提交一次练习后，这里会自动生成复盘记录。</div>'; }
+    function parseOptions(text){ return text.split(/\n+/).map(s=>s.trim()).filter(Boolean).map(line=>{ const p=line.indexOf('|'); return p>0?[line.slice(0,p).trim().toUpperCase(),line.slice(p+1).trim()]:null; }).filter(Boolean); }
+    function reset(){ document.querySelectorAll('#questionList input').forEach(n=>n.checked=false); document.querySelectorAll('.question').forEach(n=>{n.classList.remove('checked','is-wrong'); n.querySelector('.your').textContent='';}); $('#answeredStat').textContent='0'; $('#correctStat').textContent='—'; $('#accuracyStat').textContent='—'; $('#resultPanel').classList.remove('show'); }
+    function updateAnswered(){ const count=activeQuestions.filter(q=>selectedAnswer(q)).length; $('#answeredStat').textContent=count; }
+    function setup(){ loadData(); renderChapters(); renderQuestions(); renderHistory(); $('#chapterSelect').addEventListener('change',renderQuestions); $('#questionList').addEventListener('change',updateAnswered); $('#submitBtn').addEventListener('click',markResults); $('#resetBtn').addEventListener('click',reset); $('#clearHistoryBtn').addEventListener('click',()=>{localStorage.removeItem(historyKey);renderHistory();}); $('#shuffleBtn').addEventListener('click',()=>{activeQuestions.sort(()=>Math.random()-.5); $('#questionList').innerHTML=activeQuestions.map((q,i)=>questionHTML(q,i)).join('');updateAnswered();}); $('#questionForm').addEventListener('submit',saveNewQuestion); $('#exportBtn').addEventListener('click',exportBank); $('#importInput').addEventListener('change',importBank); $('#copyRequestBtn').addEventListener('click',copyAnalysisRequest); setupPhotos(); }
+    function saveNewQuestion(e){ e.preventDefault(); const type=$('#newType').value; let ans=$('#newAnswer').value.trim().toUpperCase(); if(type==='judge') ans=ans==='对'||ans==='A'?'A':'B'; let options=parseOptions($('#newOptions').value); if(type==='judge') options=[['A','对'],['B','错']]; const q={id:'custom-'+Date.now(),chapter:$('#newChapter').value.trim()||'自建章节',type,stem:$('#newStem').value.trim(),options,answer:ans,explanation:$('#newExplanation').value.trim()}; if((type!=='judge'&&q.options.length<2)||!q.stem||!q.answer||!q.explanation){showToast('请把题干、选项、答案和解析填写完整。');return;} customQuestions.push(q); localStorage.setItem(storageKey,JSON.stringify(customQuestions)); renderChapters(); $('#chapterSelect').value=q.chapter; renderQuestions(); e.target.reset(); $('#newChapter').value=q.chapter; showToast('已保存到本机题库。'); }
+    function exportBank(){ const blob=new Blob([JSON.stringify({version:1,exportedAt:new Date().toISOString(),questions:customQuestions},null,2)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='我的会计学原理题库.json'; a.click(); URL.revokeObjectURL(a.href); }
+    function normalizeQuestion(q,index){ if(!q||!['single','multiple','judge'].includes(q.type)||typeof q.stem!=='string'||typeof q.answer!=='string'||typeof q.explanation!=='string')throw new Error(`第 ${index+1} 道题结构不完整`); const options=q.type==='judge'?[['A','对'],['B','错']]:q.options; if(!Array.isArray(options)||options.length<2||options.some(o=>!Array.isArray(o)||o.length<2))throw new Error(`第 ${index+1} 道题选项格式错误`); const keys=options.map(o=>String(o[0]).toUpperCase()); const answer=q.type==='judge'?(q.answer==='对'||q.answer.toUpperCase()==='A'?'A':'B'):q.answer.toUpperCase().split('').sort().join(''); if(!answer.split('').every(x=>keys.includes(x)))throw new Error(`第 ${index+1} 道题答案不在选项中`); return {...q,id:q.id||`import-${Date.now()}-${index}`,chapter:q.chapter||'导入章节',options:options.map(o=>[String(o[0]).toUpperCase(),String(o[1])]),answer}; }
+    function importBank(e){ const file=e.target.files[0]; if(!file)return; const reader=new FileReader(); reader.onload=()=>{try{const data=JSON.parse(reader.result);const incoming=Array.isArray(data)?data:data.questions;if(!Array.isArray(incoming))throw new Error('文件中没有 questions 数组');const clean=incoming.map(normalizeQuestion);customQuestions=[...customQuestions,...clean];localStorage.setItem(storageKey,JSON.stringify(customQuestions));renderChapters();$('#chapterSelect').value=clean[0]?.chapter||$('#chapterSelect').value;renderQuestions();showToast(`已导入 ${clean.length} 道题。`);}catch(error){showToast(`导入失败：${error.message}`);} }; reader.readAsText(file); e.target.value=''; }
+    function setupPhotos(){ const input=$('#photoInput'),zone=$('#dropzone'); $('#choosePhotoBtn').addEventListener('click',()=>input.click()); input.addEventListener('change',()=>showPhotos(input.files)); ['dragenter','dragover'].forEach(e=>zone.addEventListener(e,ev=>{ev.preventDefault();zone.classList.add('drag');})); ['dragleave','drop'].forEach(e=>zone.addEventListener(e,ev=>{ev.preventDefault();zone.classList.remove('drag');})); zone.addEventListener('drop',ev=>showPhotos(ev.dataTransfer.files)); }
+    function showPhotos(files){ const grid=$('#previewGrid'); grid.innerHTML=''; selectedPhotoFiles=[...files].filter(f=>f.type.startsWith('image/')); selectedPhotoFiles.forEach((file,index)=>{const img=document.createElement('img');img.alt=`第 ${index+1} 张题目照片预览`;img.src=URL.createObjectURL(file);grid.appendChild(img);}); $('#batchStatus').textContent=selectedPhotoFiles.length?`已选择 ${selectedPhotoFiles.length} 张照片。请在 Codex 对话中按相同顺序上传原图。`:'没有识别到可用图片。'; }
+    async function copyAnalysisRequest(){ const count=selectedPhotoFiles.length; const names=selectedPhotoFiles.map((f,i)=>`${i+1}. ${f.name}`).join('\n'); const text=`请处理我随本消息上传的会计学原理题目照片，并更新现有题库网站。\n\n章节名称：【请填写】\n照片数量：${count||'请填写'}\n${names?`文件顺序：\n${names}\n`:''}\n要求：\n1. 逐题完整识别原题、题型和全部选项，不擅自改写。\n2. 不依赖截图中已有答案，先独立求解，再与截图答案及可靠会计知识核对。\n3. 每题给出标准答案、清晰解析、错误选项原因和易错点；存在口径差异时标注置信水平。\n4. 检查重复题、缺页、模糊文字和题号连续性。\n5. 完成后生成兼容当前网站的 JSON 题库更新包，并把新章节实际加入网站后验证。`; try{await navigator.clipboard.writeText(text);showToast('处理要求已复制。回到 Codex 对话，上传原图并粘贴即可。');}catch{showToast('浏览器未允许复制，请在 Codex 对话中直接说明章节名称并上传原图。');} }
+    function showToast(message){ const toast=$('#toast'); toast.textContent=message; toast.classList.add('show'); clearTimeout(showToast.timer); showToast.timer=setTimeout(()=>toast.classList.remove('show'),3200); }
+    setup();
+  </script>
+</body>
+</html>

@@ -332,18 +332,19 @@
     <section class="hero">
       <div class="hero-inner hero-content">
         <div class="hero-copy">
-          <div class="eyebrow">第一章至第四章 · 原题训练档案</div>
+          <div class="eyebrow">第一章至第五章 · 原题训练档案</div>
           <h1>把会计原理，<em>练成自己的判断力。</em></h1>
           <p>每一道题都不是孤立的答案，而是一条从概念、规则到判断的学习路径。先练习，再复盘，逐步建立自己的会计语言。</p>
           <div class="hero-actions"><a class="button primary" href="#practice">开始练习</a><a class="button ghost" href="#import">扩充题库</a></div>
         </div>
         <div class="hero-ledger" aria-label="章节题库概况">
           <div class="ledger-top"><span>ACCOUNTING BANK</span><span>章节练习</span></div>
-          <div class="ledger-score"><strong>219</strong><span>道原题</span></div>
+          <div class="ledger-score"><strong>258</strong><span>道原题</span></div>
           <div class="ledger-row"><span>第一章</span><span>18题</span></div>
           <div class="ledger-row"><span>第二章</span><span>83题</span></div>
           <div class="ledger-row"><span>第三章</span><span>30题</span></div>
           <div class="ledger-row"><span>第四章</span><span>88题</span></div>
+          <div class="ledger-row"><span>第五章</span><span>39题</span></div>
           <div class="ledger-row"><span>错题复盘</span><span>自动归纳</span></div>
         </div>
       </div>
@@ -427,6 +428,7 @@
   <footer class="footer"><div class="footer-inner"><strong>会计学原理 · 章节题库</strong><p class="small">适合手机和电脑打开。题库和错题记录保存在本机浏览器；发布到 GitHub Pages 后，仍然不会自动同步到其他设备。</p></div></footer>
 
   <script src="chapter4-data.js"></script>
+  <script src="chapter5-data.js"></script>
   <script>
     const baseQuestions = [
       {id:'c1-q1',type:'multiple',stem:'会计可以从不同的角度来进行考察与认识，会计可以被认为是（ ）。',options:[['A','一种管理的工具'],['B','一个经济信息系统'],['C','一种统计数据'],['D','一种提供信息的技艺'],['E','一种管理活动']],answer:'ABDE',explanation:'本题考查会计的多重属性。会计既是管理工具，也是经济信息系统、提供信息的技艺，同时属于管理活动。<span class="warning">“一种统计数据”把会计信息的结果误当成了会计本身。</span>'},
@@ -579,12 +581,14 @@
     const buildC2=(set,chapter,specs)=>specs.map(spec=>{ if(spec[1]==='judge'){ const [n,type,stem,answer,main,pitfall]=spec; return c2Make(chapter,set,n,type,stem,null,answer,main,pitfall); } const [n,type,stem,options,answer,main,pitfall]=spec; return c2Make(chapter,set,n,type,stem,options,answer,main,pitfall); });
     const chapter2Questions=[...buildC2('a',chapterA,c2SpecsA),...buildC2('b',chapterB,c2SpecsB),...buildC2('c',chapterC,c2SpecsC),...buildC2('d',chapterD,c2SpecsD)];
     const chapter4Questions=chapter4Groups.flatMap((specs,index)=>buildC2(`4${index+1}`,chapter4Chapters[index],specs));
+    const chapter5Questions=window.CHAPTER5_DATA.groups.flatMap((specs,index)=>
+      buildC2(`5${index+1}`,window.CHAPTER5_DATA.chapters[index],specs));
     const storageKey='accounting-question-bank-v1'; const historyKey='accounting-wrong-history-v1';
     let customQuestions=[]; let activeQuestions=[]; let lastSubmitted=false; let selectedPhotoFiles=[];
     const $=s=>document.querySelector(s);
     const typeName={single:'单选题',multiple:'多选题',judge:'判断题'};
     function loadData(){ try{customQuestions=JSON.parse(localStorage.getItem(storageKey)||'[]');}catch{customQuestions=[];} }
-    function allQuestions(){ return [...baseQuestions,...chapter2Questions,...chapter4Questions,...customQuestions]; }
+    function allQuestions(){ return [...baseQuestions,...chapter2Questions,...chapter4Questions,...chapter5Questions,...customQuestions]; }
     function answerText(q){ return q.type==='judge' ? (q.answer==='A'?'对':'错') : q.answer; }
     function selectedAnswer(q){ const nodes=[...document.querySelectorAll(`[name="${q.id}"]:checked`)]; if(q.type==='multiple') return nodes.map(n=>n.value).sort().join(''); return nodes[0]?.value||''; }
     function renderChapters(){ const names=[...new Set(allQuestions().map(q=>q.chapter||'第一章节'))]; const select=$('#chapterSelect'); const old=select.value; select.innerHTML=names.map(n=>`<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join(''); if(names.includes(old)) select.value=old; }

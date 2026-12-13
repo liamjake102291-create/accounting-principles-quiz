@@ -5,396 +5,106 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="会计学原理章节题库练习、自动判分与错题复盘">
   <title>会计学原理 | 章节题库</title>
-  <style>
-    :root { --ink:#18252b; --muted:#65757a; --paper:#f4f6f3; --white:#fff; --teal:#0c6371; --teal-dark:#073b45; --gold:#e5b84e; --red:#c44139; --green:#2b8a65; --line:#d9e1dd; --shadow:0 14px 38px rgba(16,51,56,.10); }
-    * { box-sizing:border-box; }
-    html { scroll-behavior:smooth; }
-    body { margin:0; color:var(--ink); background:var(--paper); font-family:"Microsoft YaHei","PingFang SC",Arial,sans-serif; line-height:1.72; }
-    button,input,select,textarea { font:inherit; }
-    button { cursor:pointer; }
-    .topbar { position:sticky; top:0; z-index:20; display:flex; align-items:center; justify-content:space-between; gap:18px; padding:12px clamp(16px,4vw,54px); background:rgba(244,246,243,.95); border-bottom:1px solid var(--line); backdrop-filter:blur(12px); }
-    .brand { display:flex; align-items:center; gap:10px; font-weight:900; }
-    .mark { width:34px; height:34px; display:grid; place-items:center; color:#fff; background:var(--red); border-radius:50%; }
-    .nav { display:flex; align-items:center; gap:18px; color:var(--muted); font-size:14px; }
-    .nav a { color:inherit; text-decoration:none; }
-    .nav a:hover { color:var(--teal); }
-    .hero { padding:72px 20px 70px; color:#fff; background:linear-gradient(115deg,var(--teal-dark),var(--teal)); }
-    .hero-inner,.section-inner { width:min(1160px,100%); margin:0 auto; }
-    .eyebrow { display:flex; align-items:center; gap:9px; color:#f8d66e; font-size:13px; font-weight:900; }
-    .eyebrow:before { content:""; width:31px; height:2px; background:var(--gold); }
-    h1,h2,h3,p { margin-top:0; }
-    h1 { max-width:850px; margin:15px 0 18px; font-size:clamp(2.15rem,5vw,4.7rem); line-height:1.07; letter-spacing:0; }
-    .hero p { max-width:760px; color:#d8e9e9; }
-    .hero-actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:27px; }
-    .button { display:inline-flex; align-items:center; justify-content:center; min-height:42px; padding:8px 15px; border:1px solid transparent; border-radius:5px; font-weight:800; }
-    .button.primary { color:var(--teal-dark); background:var(--gold); }
-    .button.ghost { color:#fff; background:transparent; border-color:rgba(255,255,255,.5); }
-    .button.dark { color:#fff; background:var(--teal); }
-    .button.light { color:var(--teal-dark); background:#e5f0ed; border-color:#cbded9; }
-    .section { padding:62px 20px; border-bottom:1px solid var(--line); }
-    .section-head { display:flex; justify-content:space-between; align-items:end; gap:24px; margin-bottom:25px; }
-    .kicker { margin-bottom:5px; color:var(--red); font-size:12px; font-weight:900; letter-spacing:.06em; }
-    h2 { margin-bottom:7px; font-size:clamp(1.65rem,3vw,2.45rem); line-height:1.2; }
-    .muted { color:var(--muted); }
-    .toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:20px; padding:14px; background:#e8efeb; border:1px solid var(--line); }
-    select { min-height:39px; padding:6px 10px; color:var(--ink); background:#fff; border:1px solid #c8d5d0; border-radius:4px; }
-    .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin:20px 0 26px; }
-    .stat { padding:17px; background:#fff; border:1px solid var(--line); border-radius:7px; box-shadow:var(--shadow); }
-    .stat strong { display:block; font-size:1.55rem; line-height:1.2; color:var(--teal); }
-    .stat span { color:var(--muted); font-size:13px; }
-    .question-list { display:grid; gap:18px; }
-    .question { overflow:hidden; background:#fff; border:1px solid var(--line); border-radius:7px; box-shadow:var(--shadow); }
-    .question-head { display:flex; justify-content:space-between; gap:12px; padding:18px 20px 9px; }
-    .q-number { color:var(--teal); font-weight:900; }
-    .q-type { flex:none; padding:2px 8px; color:var(--teal); background:#e6f2ee; border-radius:4px; font-size:12px; font-weight:800; }
-    .stem { margin:0; padding:0 20px 12px; font-size:1.08rem; font-weight:700; }
-    .options { display:grid; gap:8px; padding:0 20px 18px; }
-    .option { display:flex; align-items:flex-start; gap:10px; padding:10px 12px; border:1px solid #e2e9e5; border-radius:5px; background:#fbfcfb; transition:.15s; }
-    .option:hover { border-color:#a8c6bd; background:#f2f8f5; }
-    .option input { flex:none; margin-top:5px; accent-color:var(--teal); }
-    .option.correct { border-color:#8bc6aa; background:#eaf7ef; }
-    .option.wrong { border-color:#e6aaa5; background:#fff0ee; }
-    .result { display:none; margin:0 20px 20px; padding:15px 16px; border-left:4px solid var(--teal); background:#f2f7f5; }
-    .question.checked .result { display:block; }
-    .question.checked.is-wrong .result { border-left-color:var(--red); background:#fff6f4; }
-    .answer-line { margin-bottom:7px; font-weight:900; }
-    .answer-line .right { color:var(--green); }
-    .answer-line .your { color:var(--red); }
-    .warning { color:var(--red); font-weight:900; }
-    .tip { color:#956a00; font-weight:800; }
-    .explanation { margin:0; color:#314348; }
-    .empty { padding:35px; text-align:center; color:var(--muted); background:#fff; border:1px dashed #b9c9c3; }
-    .review-panel { display:none; margin-top:22px; padding:22px; background:#fff; border:1px solid var(--line); border-radius:7px; box-shadow:var(--shadow); }
-    .review-panel.show { display:block; }
-    .review-list { display:grid; gap:12px; margin-top:14px; }
-    .review-item { padding:12px 14px; border-left:4px solid var(--red); background:#fff3f1; }
-    .review-item strong { color:var(--red); }
-    .notice { margin:15px 0; padding:13px 15px; color:#5b4600; background:#fff8dc; border:1px solid #edd68b; border-radius:5px; }
-    .import-layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(300px,.85fr); gap:24px; align-items:start; }
-    .panel { padding:20px; background:#fff; border:1px solid var(--line); border-radius:7px; box-shadow:var(--shadow); }
-    .panel h3 { margin-bottom:10px; }
-    label.field { display:grid; gap:5px; margin-bottom:13px; color:#42565a; font-weight:800; font-size:14px; }
-    input[type="text"], textarea { width:100%; padding:9px 10px; color:var(--ink); background:#fff; border:1px solid #cbd8d3; border-radius:4px; }
-    textarea { min-height:86px; resize:vertical; }
-    .choice-row { display:flex; flex-wrap:wrap; gap:12px; font-weight:400; }
-    .choice-row label { display:flex; align-items:center; gap:5px; }
-    .dropzone { display:grid; place-items:center; min-height:180px; padding:18px; text-align:center; color:var(--muted); border:2px dashed #b7ccc5; border-radius:6px; background:#f8fbf9; }
-    .dropzone.drag { border-color:var(--teal); background:#eaf4f0; }
-    #photoInput { display:none; }
-    .preview-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:12px; }
-    .preview-grid img { width:100%; aspect-ratio:1; object-fit:cover; border-radius:4px; border:1px solid var(--line); }
-    .footer { padding:36px 20px 55px; color:#d4e5e5; background:var(--teal-dark); }
-    .footer-inner { width:min(1160px,100%); margin:0 auto; }
-    .small { font-size:13px; }
-    /* 2026 visual system: precise, quiet and content-first. */
-    :root { --ink:#101114; --muted:#666a73; --paper:#f5f5f7; --white:#fff; --teal:#0071e3; --teal-dark:#0b0b0d; --gold:#f5f5f7; --red:#d7373f; --green:#16845b; --line:#d9d9de; --shadow:0 18px 50px rgba(0,0,0,.07); }
-    body { background:var(--paper); line-height:1.6; }
-    .topbar { min-height:58px; padding:10px clamp(18px,5vw,72px); background:rgba(255,255,255,.82); border-bottom:1px solid rgba(0,0,0,.08); }
-    .brand { color:var(--ink); text-decoration:none; }
-    .mark { width:32px; height:32px; background:var(--ink); border-radius:8px; font-size:14px; }
-    .nav { color:#555861; }
-    .nav a:hover { color:#0071e3; }
-    .hero { position:relative; min-height:640px; display:grid; align-items:center; overflow:hidden; padding:80px 24px; background:#0b0b0d; }
-    .hero:after { content:""; position:absolute; right:clamp(24px,8vw,120px); bottom:0; width:1px; height:78%; background:#33353a; box-shadow:-84px 0 #24262b,-168px 0 #24262b,-252px 0 #24262b; opacity:.62; }
-    .hero-inner { position:relative; z-index:1; }
-    .hero-content { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(280px,.75fr); gap:clamp(44px,8vw,110px); align-items:center; }
-    .hero-copy { max-width:780px; }
-    .eyebrow { color:#a5cfff; }
-    .eyebrow:before { background:#2997ff; }
-    h1 { max-width:780px; margin:20px 0 34px; font-size:clamp(3.1rem,7vw,6.4rem); line-height:1.02; letter-spacing:0; }
-    .hero-actions { margin-top:0; }
-    .button { min-height:44px; padding:9px 17px; border-radius:7px; transition:transform .18s ease,background .18s ease,border-color .18s ease; }
-    .button:hover { transform:translateY(-1px); }
-    .button.primary,.button.dark { color:#fff; background:#0071e3; }
-    .button.ghost { color:#f5f5f7; border-color:#555861; }
-    .button.light { color:#1d1d1f; background:#fff; border-color:#d2d2d7; }
-    .hero-ledger { position:relative; padding:28px 0; color:#f5f5f7; border-top:1px solid #414147; border-bottom:1px solid #414147; }
-    .ledger-top,.ledger-row { display:flex; justify-content:space-between; gap:16px; color:#a1a1a6; font-size:13px; }
-    .ledger-score { display:flex; align-items:end; gap:13px; padding:24px 0 28px; }
-    .ledger-score strong { font-size:clamp(5rem,10vw,8rem); font-weight:700; line-height:.82; }
-    .ledger-score span { padding-bottom:4px; color:#a1a1a6; }
-    .ledger-row { padding:11px 0; border-top:1px solid #292a2e; }
-    .section { padding:96px 24px; background:#f5f5f7; }
-    .section:nth-of-type(3) { background:#fff; }
-    .section-head { margin-bottom:38px; }
-    .kicker { color:#0071e3; letter-spacing:0; }
-    h2 { font-size:clamp(2.15rem,4.5vw,4.25rem); letter-spacing:0; }
-    .toolbar { padding:16px 18px; background:#fff; border:1px solid #dedee3; border-radius:8px; }
-    .stats { gap:1px; overflow:hidden; background:#d9d9de; border:1px solid #d9d9de; border-radius:8px; }
-    .stat { border:0; border-radius:0; box-shadow:none; }
-    .stat strong { color:#101114; }
-    .question { border-color:#dedee3; border-radius:8px; box-shadow:0 10px 35px rgba(0,0,0,.045); }
-    .q-number,.q-type { color:#0071e3; }
-    .q-type { background:#edf6ff; }
-    .option { border-radius:7px; }
-    .option:hover { border-color:#8fc7ff; background:#f4f9ff; }
-    .option input { accent-color:#0071e3; }
-    .import-section { color:#f5f5f7; background:#101114 !important; border-bottom:0; }
-    .import-section .muted { color:#a1a1a6; }
-    .import-section .kicker { color:#2997ff; }
-    .intake-flow { display:grid; grid-template-columns:repeat(3,1fr); gap:1px; margin:42px 0; overflow:hidden; background:#3a3a40; border:1px solid #3a3a40; border-radius:8px; }
-    .intake-step { min-height:220px; padding:26px; background:#1d1d1f; }
-    .step-no { display:grid; width:31px; height:31px; place-items:center; margin-bottom:42px; color:#101114; background:#f5f5f7; border-radius:50%; font-size:13px; font-weight:900; }
-    .intake-step h3 { margin-bottom:8px; font-size:1.28rem; }
-    .intake-step p { margin:0; color:#a1a1a6; font-size:14px; }
-    .ai-workspace { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(280px,.75fr); gap:1px; overflow:hidden; background:#3a3a40; border:1px solid #3a3a40; border-radius:8px; }
-    .upload-stage,.package-stage { padding:28px; background:#1d1d1f; }
-    .dropzone { min-height:250px; color:#a1a1a6; border:1px dashed #68686f; border-radius:8px; background:#161618; }
-    .dropzone strong { color:#f5f5f7; font-size:1.15rem; }
-    .dropzone.drag { border-color:#2997ff; background:#151f2b; }
-    .preview-grid { grid-template-columns:repeat(4,1fr); }
-    .preview-grid img { border-color:#46464c; border-radius:6px; }
-    .batch-status { min-height:24px; margin:14px 0 0; color:#a1a1a6; }
-    .package-stage { display:flex; flex-direction:column; justify-content:space-between; }
-    .package-stage ol { margin:16px 0 26px; padding-left:20px; color:#a1a1a6; }
-    .package-stage li { margin-bottom:10px; }
-    .package-actions { display:grid; gap:10px; }
-    .package-actions .button { width:100%; }
-    .manual-entry { margin-top:22px; color:var(--ink); background:#fff; border-radius:8px; }
-    .manual-entry summary { padding:17px 20px; cursor:pointer; font-weight:800; }
-    .manual-entry[open] summary { border-bottom:1px solid var(--line); }
-    .manual-entry-body { padding:20px; }
-    .import-layout { grid-template-columns:1fr; }
-    .panel { box-shadow:none; }
-    .import-section .panel { color:var(--ink); }
-    .import-section .hero-actions { margin-top:22px; }
-    .import-section .small.muted { color:#a1a1a6; }
-    .toast { position:fixed; left:50%; bottom:24px; z-index:50; max-width:calc(100% - 32px); padding:11px 16px; color:#fff; background:#202124; border-radius:7px; box-shadow:0 12px 40px rgba(0,0,0,.3); transform:translate(-50%,130%); opacity:0; transition:.25s; }
-    .toast.show { transform:translate(-50%,0); opacity:1; }
-    .footer { background:#101114; border-top:1px solid #2d2d32; }
-    @media (max-width:800px) { .nav { display:none; } .topbar { padding:10px 14px; } .hero { min-height:680px; padding:64px 18px; } .hero:after { right:18px; opacity:.38; } .hero-content { grid-template-columns:1fr; gap:60px; } .hero-ledger { width:min(100%,420px); } .section { padding:68px 16px; } .section-head { display:block; } .stats { grid-template-columns:repeat(2,1fr); } .stat { padding:15px; } .stat strong { font-size:1.35rem; } .intake-flow,.ai-workspace { grid-template-columns:1fr; } .intake-step { min-height:170px; } .step-no { margin-bottom:28px; } .preview-grid { grid-template-columns:repeat(3,1fr); } .question-head { padding:15px 14px 7px; } .stem,.options { padding-left:14px; padding-right:14px; } .result { margin-left:14px; margin-right:14px; } }
-
-    /* Ka Lo Hane-inspired editorial layer: archival, quiet, and still built for study. */
-    :root {
-      --ink:#24231f;
-      --muted:#716d63;
-      --paper:#f2eee6;
-      --white:#fffdf8;
-      --teal:#3f6458;
-      --teal-dark:#171b18;
-      --gold:#c59a58;
-      --red:#a94b38;
-      --green:#3f7b5d;
-      --line:#d9d1c3;
-      --shadow:0 18px 45px rgba(53,45,31,.10);
-    }
-    body { color:var(--ink); background:var(--paper); font-family:"Microsoft YaHei","PingFang SC",Arial,sans-serif; }
-    body:before { content:""; position:fixed; inset:0; pointer-events:none; z-index:30; opacity:.12; background-image:radial-gradient(rgba(75,59,38,.24) .7px, transparent .7px); background-size:5px 5px; mix-blend-mode:multiply; }
-    .topbar { min-height:62px; padding:12px clamp(18px,5vw,76px); color:#f1eadc; background:rgba(24,25,21,.94); border-bottom:1px solid rgba(236,225,205,.18); }
-    .brand { color:#f1eadc; letter-spacing:.02em; }
-    .mark { width:32px; height:32px; color:#1e211c; background:#d6b36d; border-radius:0; font-family:Georgia,"Times New Roman",serif; font-size:16px; }
-    .nav { color:#c9c1b2; }
-    .nav a:hover { color:#ebcc8f; }
-    .hero { isolation:isolate; position:relative; min-height:730px; padding:96px 24px 88px; color:#f8f3ea; background-color:#172019; background-image:linear-gradient(105deg,rgba(21,27,22,.98) 0%,rgba(21,27,22,.82) 36%,rgba(27,39,30,.70) 66%,rgba(30,24,18,.91) 100%), radial-gradient(ellipse at 75% 48%,rgba(115,133,91,.38),transparent 44%), radial-gradient(ellipse at 7% 82%,rgba(155,101,52,.26),transparent 34%), repeating-linear-gradient(116deg,rgba(226,211,180,.045) 0 1px,transparent 1px 84px); }
-    .hero:before { content:""; position:absolute; inset:0; z-index:-1; opacity:.72; background:radial-gradient(ellipse at 80% 110%,rgba(205,162,83,.32),transparent 31%), linear-gradient(90deg,transparent 0 73%,rgba(236,215,173,.11) 73% 73.15%,transparent 73.15% 82%,rgba(236,215,173,.09) 82% 82.15%,transparent 82.15%); }
-    .hero:after { right:clamp(24px,8vw,120px); bottom:0; width:1px; height:80%; background:rgba(222,202,165,.42); box-shadow:-88px 0 rgba(222,202,165,.19),-176px 0 rgba(222,202,165,.12),-264px 0 rgba(222,202,165,.08); }
-    .hero-inner { position:relative; z-index:1; }
-    .hero-content { grid-template-columns:minmax(0,1.2fr) minmax(300px,.8fr); gap:clamp(50px,9vw,132px); }
-    .hero-copy { max-width:820px; }
-    .eyebrow { color:#e8c67d; font-size:12px; letter-spacing:.12em; text-transform:uppercase; }
-    .eyebrow:before { width:42px; height:1px; background:#d6b36d; }
-    h1,h2,h3 { font-family:Georgia,"Songti SC","STSong","Times New Roman",serif; font-weight:400; }
-    h1 { max-width:820px; margin:28px 0 28px; color:#f8f3ea; font-size:5.8rem; line-height:.98; }
-    h1 em { display:block; color:#d7bd8e; font-style:normal; }
-    .hero-copy > p { max-width:620px; color:#d6d0c3; font-size:1.02rem; }
-    .hero-actions { gap:12px; }
-    .button { min-height:44px; padding:9px 17px; border-radius:2px; font-size:14px; letter-spacing:.01em; transition:transform .2s ease,background .2s ease,border-color .2s ease,color .2s ease; }
-    .button:hover { transform:translateY(-2px); }
-    .button.primary,.button.dark { color:#1a211b; background:#d6b36d; }
-    .button.primary:hover,.button.dark:hover { background:#e4c988; }
-    .button.ghost { color:#f7f0e4; background:rgba(255,255,255,.03); border-color:rgba(241,232,216,.46); }
-    .button.ghost:hover { color:#1a211b; background:#e8d9b7; border-color:#e8d9b7; }
-    .button.light { color:#2d382f; background:#eee5d4; border-color:#d8c9ae; }
-    .hero-ledger { padding:30px 0 25px; color:#f7f0e5; border-top:1px solid rgba(229,211,177,.58); border-bottom:1px solid rgba(229,211,177,.42); }
-    .ledger-top,.ledger-row { color:#beb5a6; font-size:12px; letter-spacing:.06em; }
-    .ledger-score { gap:15px; padding:30px 0 31px; }
-    .ledger-score strong { color:#f7f0e5; font-family:Georgia,"Times New Roman",serif; font-size:8rem; font-weight:400; }
-    .ledger-score span { color:#cfc3ae; }
-    .ledger-row { padding:13px 0; border-top:1px solid rgba(229,211,177,.19); }
-    .section { padding:110px 24px; background:var(--paper); border-bottom:1px solid var(--line); }
-    .section:nth-of-type(3) { background:#e9e1d3; }
-    .section-head { align-items:start; margin-bottom:42px; }
-    .kicker { color:var(--red); font-size:11px; letter-spacing:.16em; }
-    h2 { color:#2b2a26; font-size:4.1rem; line-height:1.02; }
-    .muted { color:var(--muted); }
-    .study-map { position:relative; overflow:hidden; background:#e8e0d2; }
-    .study-map:after { content:"02"; position:absolute; right:7%; top:54px; color:rgba(124,94,51,.12); font:11rem/1 Georgia,"Times New Roman",serif; }
-    .path-grid { position:relative; z-index:1; display:grid; grid-template-columns:repeat(3,1fr); gap:1px; margin-top:36px; background:#cfc2ad; border:1px solid #cfc2ad; }
-    .path-card { min-height:260px; padding:28px; background:#f5efe5; border-top:3px solid #b59054; }
-    .path-card:nth-child(2) { border-top-color:#3f6458; }
-    .path-card:nth-child(3) { border-top-color:#a94b38; }
-    .path-no { display:block; margin-bottom:56px; color:#9a8d79; font:1.1rem Georgia,"Times New Roman",serif; }
-    .path-card h3 { margin-bottom:12px; font-size:2rem; }
-    .path-card p { margin:0; color:#686257; font-size:14px; }
-    .path-card { transition:transform .28s ease,box-shadow .28s ease; transform:translateZ(0); }
-    .visual-break { position:relative; z-index:1; display:grid; grid-template-columns:minmax(0,1.45fr) minmax(250px,.55fr); min-height:230px; margin-top:34px; overflow:hidden; background:#26342c; border:1px solid #445448; box-shadow:0 18px 38px rgba(55,43,26,.12); }
-    .visual-photo { position:relative; min-height:230px; overflow:hidden; perspective:900px; }
-    .visual-photo:after { content:""; position:absolute; inset:0; background:linear-gradient(90deg,rgba(23,31,24,.06),rgba(23,31,24,.18) 65%,rgba(23,31,24,.68)); pointer-events:none; }
-    .visual-photo img { display:block; width:100%; height:100%; min-height:230px; object-fit:cover; object-position:center; filter:saturate(.76) sepia(.12) contrast(.98); transform:scale(1.04) translateZ(0); transition:transform .7s cubic-bezier(.2,.7,.2,1),filter .7s ease; }
-    .visual-caption { display:flex; flex-direction:column; justify-content:center; padding:28px; color:#f4ecdf; }
-    .visual-caption span { margin-bottom:18px; color:#d9b976; font-size:11px; letter-spacing:.14em; }
-    .visual-caption h3 { margin:0 0 10px; color:#f5efe4; font-size:1.75rem; line-height:1.1; }
-    .visual-caption p { margin:0; color:#c5c0b2; font-size:13px; line-height:1.7; }
-    @media (hover:hover) and (pointer:fine) {
-      .path-card:hover { transform:perspective(900px) rotateX(2deg) rotateY(-2deg) translateY(-4px); box-shadow:0 16px 26px rgba(55,43,26,.12); }
-      .visual-break:hover .visual-photo img { transform:scale(1.09) rotateZ(.35deg) translateZ(12px); filter:saturate(.9) sepia(.08) contrast(1.02); }
-    }
-    .toolbar { padding:18px 20px; background:#e9e0d2; border:1px solid #d3c6b3; border-radius:2px; }
-    select { min-height:42px; padding:7px 12px; background:#fffdf8; border:1px solid #cfc3b2; border-radius:2px; }
-    .stats { gap:1px; margin:26px 0 32px; background:#cfc3b2; border:1px solid #cfc3b2; border-radius:2px; }
-    .stat { padding:20px; background:#f8f3ea; border:0; border-radius:0; box-shadow:none; }
-    .stat strong { color:#31584b; font-family:Georgia,"Times New Roman",serif; font-size:2rem; font-weight:400; }
-    .question-list { gap:22px; }
-    .question { background:#fffdf8; border:1px solid #ded4c5; border-radius:2px; box-shadow:0 10px 28px rgba(56,46,31,.08); }
-    .question-head { padding:21px 22px 10px; }
-    .q-number { color:#9c6f32; font-family:Georgia,"Times New Roman",serif; font-size:1.15rem; }
-    .q-type { color:#3f6458; background:#e3ede6; border-radius:2px; }
-    .stem { padding:0 22px 14px; color:#2d2b27; font-size:1.1rem; line-height:1.65; }
-    .options { gap:9px; padding:0 22px 22px; }
-    .option { min-height:48px; padding:11px 13px; background:#fbf8f1; border:1px solid #e4dbce; border-radius:2px; }
-    .option:hover { border-color:#9baf9f; background:#eff5ed; }
-    .option input { accent-color:#3f6458; }
-    .option.correct { border-color:#8eb99e; background:#e8f3e9; }
-    .option.wrong { border-color:#d49a8f; background:#fbebe7; }
-    .result { margin:0 22px 22px; padding:17px 18px; border-left:3px solid #3f6458; background:#edf4ed; }
-    .question.checked.is-wrong .result { border-left-color:#a94b38; background:#fbefeb; }
-    .answer-line { color:#585348; }
-    .explanation { color:#4a4943; }
-    .review-panel { margin-top:28px; padding:26px; background:#fffdf8; border:1px solid #ded4c5; border-radius:2px; box-shadow:var(--shadow); }
-    .review-list { gap:14px; }
-    .review-item { padding:15px 16px; border-left:3px solid #a94b38; background:#fbefeb; }
-    .empty { padding:42px; background:#fffdf8; border:1px dashed #c9bba7; }
-    .import-section { color:#f5efe4; background:#1b211c !important; }
-    .import-section .section-head h2 { color:#f6f0e6; }
-    .import-section .muted { color:#bcb6a9; }
-    .import-section .kicker { color:#d7b36c; }
-    .intake-flow { margin:42px 0; background:#4a5146; border:1px solid #4a5146; border-radius:2px; }
-    .intake-step { min-height:238px; padding:28px; background:#252d26; }
-    .step-no { width:32px; height:32px; margin-bottom:46px; color:#1b211c; background:#d7b36c; border-radius:50%; }
-    .intake-step h3 { color:#f4eee3; font-size:1.45rem; }
-    .intake-step p { color:#bdb8ac; }
-    .ai-workspace { background:#4a5146; border:1px solid #4a5146; border-radius:2px; }
-    .upload-stage,.package-stage { padding:30px; background:#252d26; }
-    .dropzone { min-height:250px; color:#bdb8ac; border:1px dashed #839080; border-radius:2px; background:#1c231d; }
-    .dropzone strong { color:#f4eee3; font-family:Georgia,"Songti SC",serif; font-size:1.25rem; }
-    .dropzone.drag { border-color:#d7b36c; background:#303627; }
-    .preview-grid img { border-color:#5b6658; border-radius:2px; }
-    .package-stage ol { color:#bdb8ac; }
-    .manual-entry { margin-top:24px; border-radius:2px; }
-    .footer { color:#cfc6b7; background:#171b18; border-top:1px solid #3b403a; }
-    .footer strong { color:#efe7d8; font-family:Georgia,"Songti SC",serif; font-size:1.1rem; }
-    /* Use the supplied nature reference as the hero atmosphere. The crop removes its original title so study copy remains legible. */
-    .hero { background-image:linear-gradient(105deg,rgba(16,23,18,.88) 0%,rgba(19,29,22,.72) 42%,rgba(25,30,22,.56) 70%,rgba(22,20,16,.78) 100%),url("assets/study-atmosphere.jpg"); background-position:center 54%; background-size:cover; background-repeat:no-repeat; }
-    .hero:before { opacity:.34; background:linear-gradient(90deg,rgba(15,23,18,.14),transparent 58%,rgba(24,22,16,.2)),linear-gradient(90deg,transparent 0 73%,rgba(236,215,173,.11) 73% 73.15%,transparent 73.15% 82%,rgba(236,215,173,.09) 82% 82.15%,transparent 82.15%); }
-    @media (max-width:800px) {
-      .topbar { padding:10px 15px; }
-      body:before { display:none; }
-      .hero { min-height:auto; padding:58px 16px 48px; background-image:linear-gradient(145deg,#172019 0%,#25372b 58%,#30291f 100%); }
-      .hero:before,.hero:after { display:none; }
-      .hero-content { grid-template-columns:1fr; gap:38px; }
-      .hero-ledger { width:100%; }
-      h1 { font-size:3.25rem; line-height:1.04; }
-      .hero-copy > p { font-size:.96rem; }
-      .section { padding:72px 16px; }
-      h2 { font-size:2.65rem; }
-      .section-head { margin-bottom:30px; }
-      .path-grid { grid-template-columns:1fr; }
-      .path-card { min-height:190px; }
-      .path-no { margin-bottom:28px; }
-      .visual-break { grid-template-columns:1fr; }
-      .visual-photo,.visual-photo img { min-height:190px; }
-      .visual-caption { min-height:190px; padding:22px; }
-      .toolbar { align-items:stretch; }
-      .toolbar label,.toolbar select,.toolbar #questionCount,.toolbar button { width:100%; }
-      .stats { grid-template-columns:repeat(2,1fr); }
-      .stat { padding:16px 14px; }
-      .stat strong { font-size:1.65rem; }
-      .question-head { padding:17px 15px 8px; }
-      .stem,.options { padding-left:15px; padding-right:15px; }
-      .stem { font-size:1.02rem; }
-      .result { margin-left:15px; margin-right:15px; }
-      .question { content-visibility:auto; contain-intrinsic-size:auto 600px; }
-      .stem,.option span,.explanation { overflow-wrap:anywhere; }
-      .intake-flow,.ai-workspace { grid-template-columns:1fr; }
-      .intake-step { min-height:175px; }
-      .step-no { margin-bottom:28px; }
-      .upload-stage,.package-stage { padding:22px; }
-    }
-  </style>
+  <meta name="theme-color" content="#0b0d10">
+  <link rel="stylesheet" href="ledger.css">
+  <script>
+    try { if(localStorage.getItem('ledger-theme')==='light') document.documentElement.dataset.theme='light'; } catch {}
+  </script>
 </head>
-<body>
-  <header class="topbar">
-    <a class="brand" href="#top"><span class="mark">账</span><span>会计学原理 · 题库</span></a>
-    <nav class="nav" aria-label="页面导航"><a href="#path">学习路径</a><a href="#practice">开始答题</a><a href="#wrong">错题复盘</a><a href="#import">照片录入</a></nav>
+<body id="top">
+  <!-- Lucide icons, see lucide-LICENSE.txt -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+    <symbol id="i-Sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+    <symbol id="i-Moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></symbol>
+    <symbol id="i-AudioLines" viewBox="0 0 24 24"><path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/></symbol>
+    <symbol id="i-Pause" viewBox="0 0 24 24"><rect x="14" y="3" width="5" height="18" rx="1"/><rect x="5" y="3" width="5" height="18" rx="1"/></symbol>
+    <symbol id="i-BookOpen" viewBox="0 0 24 24"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></symbol>
+    <symbol id="i-Layers" viewBox="0 0 24 24"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></symbol>
+    <symbol id="i-LayoutList" viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/><path d="M14 4h7"/><path d="M14 9h7"/><path d="M14 15h7"/><path d="M14 20h7"/></symbol>
+    <symbol id="i-Shuffle" viewBox="0 0 24 24"><path d="m18 14 4 4-4 4"/><path d="m18 2 4 4-4 4"/><path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22"/><path d="M2 6h1.972a4 4 0 0 1 3.6 2.2"/><path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45"/></symbol>
+    <symbol id="i-RotateCcw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
+    <symbol id="i-ArrowUpRight" viewBox="0 0 24 24"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></symbol>
+    <symbol id="i-Bookmark" viewBox="0 0 24 24"><path d="M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z"/></symbol>
+    <symbol id="i-ChevronDown" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-LayoutGrid" viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></symbol>
+    <symbol id="i-ArrowUp" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></symbol>
+    <symbol id="i-Check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-X" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+    <symbol id="i-ListTree" viewBox="0 0 24 24"><path d="M8 5h13"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="M3 10a2 2 0 0 0 2 2h3"/><path d="M3 5v12a2 2 0 0 0 2 2h3"/></symbol>
+    <symbol id="i-Plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+    <symbol id="i-FolderOpen" viewBox="0 0 24 24"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></symbol>
+  </svg>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="#top" aria-label="Ledger 会计学原理首页">
+        <svg viewBox="0 0 36 36" width="34" height="34" fill="currentColor" aria-hidden="true"><path d="M1 11 18 2l17 9-17 9zM1 18l5-2.7L18 22l12-6.7 5 2.7-17 9zM1 25l5-2.7L18 29l12-6.7 5 2.7-17 9z"/></svg>Ledger
+      </a>
+      <nav aria-label="题库导航">
+        <a href="#practice">章节练习</a><a href="#saved">我的收藏</a><a href="#wrong">错题复盘</a><a href="#import">题库管理</a>
+      </nav>
+      <div class="tools">
+        <button id="motion" title="暂停动效" aria-label="暂停动效"><svg class="icon" aria-hidden="true"><use href="#i-AudioLines"/></svg></button>
+        <button id="theme" title="切换至浅色" aria-label="切换至浅色"><svg class="icon" aria-hidden="true"><use href="#i-Sun"/></svg></button>
+      </div>
+    </div>
   </header>
-
-  <main id="top">
+  <main>
     <section class="hero">
-      <div class="hero-inner hero-content">
-        <div class="hero-copy">
-          <div class="eyebrow">第一章至第五章 · 原题训练档案</div>
-          <h1>把会计原理，<em>练成自己的判断力。</em></h1>
-          <p>每一道题都不是孤立的答案，而是一条从概念、规则到判断的学习路径。先练习，再复盘，逐步建立自己的会计语言。</p>
-          <div class="hero-actions"><a class="button primary" href="#practice">开始练习</a><a class="button ghost" href="#import">扩充题库</a></div>
-        </div>
-        <div class="hero-ledger" aria-label="章节题库概况">
-          <div class="ledger-top"><span>ACCOUNTING BANK</span><span>章节练习</span></div>
-          <div class="ledger-score"><strong>264</strong><span>道原题</span></div>
-          <div class="ledger-row"><span>第一章</span><span>18题</span></div>
-          <div class="ledger-row"><span>第二章</span><span>83题</span></div>
-          <div class="ledger-row"><span>第三章</span><span>30题</span></div>
-          <div class="ledger-row"><span>第四章</span><span>88题</span></div>
-          <div class="ledger-row"><span>第五章</span><span>45题</span></div>
-          <div class="ledger-row"><span>错题复盘</span><span>自动归纳</span></div>
+      <canvas id="wave" aria-hidden="true"></canvas>
+      <div class="wrap">
+        <div class="overline"><i></i> ACCOUNTING PRINCIPLES</div>
+        <h1>会计学原理<span>.</span></h1>
+        <div class="metrics">
+          <span><svg class="icon" aria-hidden="true"><use href="#i-BookOpen"/></svg> <b id="chapterCount">5</b>章节</span>
+          <span><svg class="icon" aria-hidden="true"><use href="#i-Layers"/></svg> <b id="bankCount">264</b>题目</span>
+          <span><svg class="icon" aria-hidden="true"><use href="#i-LayoutList"/></svg> <b>3</b>题型</span>
         </div>
       </div>
     </section>
-
-    <section class="section study-map" id="path">
-      <div class="section-inner">
-        <div class="section-head"><div><div class="kicker">A STUDY ARCHIVE</div><h2>把知识，走成一条路。</h2><p class="muted">会计学习不是只记答案，而是把每一次判断留在自己的学习档案里。</p></div></div>
-        <div class="path-grid" aria-label="会计学习路径">
-          <article class="path-card"><span class="path-no">01 / CONCEPT</span><h3>概念</h3><p>先看题干在问什么，再识别会计对象、职能、要素与基本原则。</p></article>
-          <article class="path-card"><span class="path-no">02 / PRACTICE</span><h3>判断</h3><p>在原题中选择、核对、提交，让抽象规则变成可以执行的判断。</p></article>
-          <article class="path-card"><span class="path-no">03 / REVIEW</span><h3>复盘</h3><p>错题不是终点。回到解析，找到错在概念、条件还是绝对化表达。</p></article>
+    <div class="wrap workspace">
+      <section id="practice" class="view">
+        <aside id="path">
+          <h2><svg class="icon" aria-hidden="true"><use href="#i-ListTree"/></svg> 章节目录</h2>
+          <div id="chapters"></div>
+          <select id="chapterSelect" aria-label="当前章节"></select>
+          <div class="sheet">
+            <h2><svg class="icon" aria-hidden="true"><use href="#i-LayoutGrid"/></svg> 答题卡</h2>
+            <div id="numbers"></div>
+          </div>
+        </aside>
+        <div class="paper">
+          <div class="toolbar">
+            <div class="progress" aria-live="polite">
+              <button id="jumpMenu" title="打开答题卡" aria-label="打开答题卡" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-LayoutGrid"/></svg></button>
+              <div>答题进度 <span><b id="answeredStat">0</b> / <span id="totalStat">18</span></span></div>
+              <div class="rail"><div id="fill"></div></div>
+            </div>
+            <button id="shuffleBtn" aria-label="随机排序" title="随机排序"><svg class="icon" aria-hidden="true"><use href="#i-Shuffle"/></svg><span>随机</span></button>
+            <button id="resetBtn" aria-label="重新作答" title="重新作答"><svg class="icon" aria-hidden="true"><use href="#i-RotateCcw"/></svg><span>重置</span></button>
+            <button class="button primary" id="submitBtn">提交答卷 <svg class="icon" aria-hidden="true"><use href="#i-ArrowUpRight"/></svg></button>
+          </div>
+          <div id="resultPanel" hidden>
+            <h2 id="resultTitle"></h2><p id="resultText"></p>
+            <div id="resultWrong" class="review-list"></div>
+          </div>
+          <div id="questionList"></div>
+          <div class="actions"><a class="button" href="#practice"><svg class="icon" aria-hidden="true"><use href="#i-ArrowUp"/></svg> 返回首题</a><button class="button primary" id="finish">提交答卷 <svg class="icon" aria-hidden="true"><use href="#i-ArrowUpRight"/></svg></button></div>
         </div>
-        <div class="visual-break" aria-label="学习环境视觉记录">
-          <div class="visual-photo"><img src="assets/study-atmosphere.jpg" alt="安静的临水学习空间局部照片" loading="lazy" decoding="async"></div>
-          <div class="visual-caption"><span>STUDY NOTE / 02</span><h3>留一点空间，给判断发生。</h3><p>视觉参考取自你提供的照片，并裁去原图标题区域。它只承担学习氛围，不进入题目和解析区域。</p></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="practice">
-      <div class="section-inner">
-        <div class="section-head"><div><div class="kicker">PRACTICE</div><h2>章节练习</h2><p class="muted">作答规则：单选题选择一个，多选题需完整选中，判断题选择“对”或“错”。提交后查看标准答案与解析。</p></div><button class="button light" id="resetBtn" type="button">清空本次答案</button></div>
-        <div class="toolbar"><label for="chapterSelect">当前题库：</label><select id="chapterSelect"><option value="第一章节">第一章节 · 会计概述</option></select><span class="muted" id="questionCount"></span><button class="button light" id="shuffleBtn" type="button">随机排序</button></div>
-        <div class="stats" aria-live="polite"><div class="stat"><strong id="totalStat">18</strong><span>本次题目</span></div><div class="stat"><strong id="answeredStat">0</strong><span>已作答</span></div><div class="stat"><strong id="correctStat">—</strong><span>答对题数</span></div><div class="stat"><strong id="accuracyStat">—</strong><span>正确率</span></div></div>
-        <div id="questionList" class="question-list"></div>
-        <div class="hero-actions"><button class="button dark" id="submitBtn" type="button">提交并查看解析</button></div>
-        <div class="review-panel" id="resultPanel"><h3 id="resultTitle">本次结果</h3><p id="resultText" class="muted"></p><div id="resultWrong" class="review-list"></div></div>
-      </div>
-    </section>
-
-    <section class="section" id="wrong">
-      <div class="section-inner">
-        <div class="section-head"><div><div class="kicker">REVIEW</div><h2>错题复盘</h2><p class="muted">提交后，本次答错的题目会进入解析卡片；这里保留历史错误记录，便于定位知识薄弱点。</p></div><button class="button light" id="clearHistoryBtn" type="button">清除历史错题</button></div>
+      </section>
+      <section class="view" id="saved" hidden>
+        <div class="section-head"><h2><svg class="icon" aria-hidden="true"><use href="#i-Bookmark"/></svg> 我的收藏</h2><span id="savedCount"></span></div>
+        <div id="savedList" class="review-list"></div>
+      </section>
+      <section class="view" id="wrong" hidden>
+        <div class="section-head"><h2>错题复盘</h2><button class="button" id="clearHistoryBtn">清除历史错题</button></div>
         <div id="historyList" class="review-list"></div>
-      </div>
-    </section>
-
-    <section class="section import-section" id="import">
-      <div class="section-inner">
-        <div class="section-head"><div><div class="kicker">QUESTION BANK</div><h2>题库扩展工作台。</h2><p class="muted">选择清晰的原题照片，先在本地检查批次和顺序；随后在 Codex 对话中上传原图，完成题干提取、答案核验、解析编写和章节录入。</p></div></div>
-        <div class="intake-flow" aria-label="题库扩充流程">
-          <article class="intake-step"><span class="step-no">1</span><h3>发送原始照片</h3><p>在当前 Codex 对话中一次上传同一章节的题目照片，并说明章节名称。</p></article>
-          <article class="intake-step"><span class="step-no">2</span><h3>识别与独立核验</h3><p>我逐题恢复题干和选项，先独立求解，再对照截图答案并标出冲突与置信水平。</p></article>
-          <article class="intake-step"><span class="step-no">3</span><h3>录入并交付网站</h3><p>我把新章节写入网站文件并完成检查，同时提供 JSON 备份；重新上传文件后，公开网站同步更新。</p></article>
-        </div>
+      </section>
+      <section class="view" id="import" hidden>
+        <div class="section-head"><h2>题库管理</h2><button class="button" id="exportBtn">导出本机题库</button></div>
         <div class="ai-workspace">
           <div class="upload-stage">
-            <h3>原题图片批次预检</h3>
-            <p class="muted small">这里仅检查照片数量、缩略图和顺序。静态网页不会自动调用 OCR 或 AI，请在 Codex 对话中上传同一批原图。</p>
+            <h3>原题照片预览</h3>
+            <p class="muted small">照片仅在本机预览。识别题目需另行将原图发送到 Codex。</p>
             <div class="dropzone" id="dropzone"><div><strong>选择本章题目照片</strong><br><span class="small">支持 JPG、PNG，可一次选择多张</span><br><button class="button light" id="choosePhotoBtn" type="button">选择照片</button></div></div>
             <input id="photoInput" type="file" accept="image/*" multiple>
             <p class="batch-status" id="batchStatus">尚未选择照片。</p>
@@ -406,7 +116,7 @@
           </aside>
         </div>
         <details class="manual-entry">
-            <summary>备用：手动新增一道题</summary>
+            <summary>手动新增题目</summary>
           <div class="manual-entry-body">
             <form id="questionForm">
               <label class="field">所属章节<input id="newChapter" type="text" value="第二章节" required></label>
@@ -419,12 +129,17 @@
             </form>
           </div>
         </details>
-        <div class="hero-actions"><button class="button light" id="exportBtn" type="button">导出本机题库备份</button></div>
-        <p class="small muted">数据说明：GitHub Pages 不具备数据库和安全的 AI 密钥存储能力。本机导入只用于预览；若要让所有访问者都看到新章节，需要把我更新后的 index.html 重新上传到 GitHub。</p>
-      </div>
-    </section>
+      </section>
+    </div>
   </main>
+  <dialog id="mobileSheet" aria-labelledby="sheetTitle">
+    <div class="section-head">
+      <h2 id="sheetTitle">答题卡</h2>
+      <form method="dialog"><button aria-label="关闭答题卡" title="关闭"><svg class="icon" aria-hidden="true"><use href="#i-X"/></svg></button></form>
+    </div>
+  </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <footer class="wrap">Ledger &nbsp; / &nbsp; 会计学原理 <span>收藏、错题与自建题目仅保存在当前浏览器</span></footer>
   <footer class="footer"><div class="footer-inner"><strong>会计学原理 · 章节题库</strong><p class="small">适合手机和电脑打开。题库和错题记录保存在本机浏览器；发布到 GitHub Pages 后，仍然不会自动同步到其他设备。</p></div></footer>
 
   <script src="chapter4-data.js"></script>
@@ -590,18 +305,9 @@
     function loadData(){ try{customQuestions=JSON.parse(localStorage.getItem(storageKey)||'[]');}catch{customQuestions=[];} }
     function allQuestions(){ return [...baseQuestions,...chapter2Questions,...chapter4Questions,...chapter5Questions,...customQuestions]; }
     function answerText(q){ return q.type==='judge' ? (q.answer==='A'?'对':'错') : q.answer; }
-    function selectedAnswer(q){ const nodes=[...document.querySelectorAll(`[name="${q.id}"]:checked`)]; if(q.type==='multiple') return nodes.map(n=>n.value).sort().join(''); return nodes[0]?.value||''; }
-    function renderChapters(){ const names=[...new Set(allQuestions().map(q=>q.chapter||'第一章节'))]; const select=$('#chapterSelect'); const old=select.value; select.innerHTML=names.map(n=>`<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join(''); if(names.includes(old)) select.value=old; }
-    function renderQuestions(){ const chapter=$('#chapterSelect').value; activeQuestions=allQuestions().filter(q=>(q.chapter||'第一章节')===chapter); $('#questionCount').textContent=`共 ${activeQuestions.length} 题`; $('#totalStat').textContent=activeQuestions.length; $('#questionList').innerHTML=activeQuestions.map((q,i)=>questionHTML(q,i)).join(''); $('#answeredStat').textContent='0'; $('#correctStat').textContent='—'; $('#accuracyStat').textContent='—'; lastSubmitted=false; $('#resultPanel').classList.remove('show'); }
-    function questionHTML(q,i){ const inputType=q.type==='multiple'?'checkbox':'radio'; const explanation=q.richExplanation||q.id.startsWith('c1-')?q.explanation:escapeHtml(q.explanation||'暂无解析，请在题库录入时补充。'); return `<article class="question" data-id="${q.id}"><div class="question-head"><div><span class="q-number">${q.number||i+1}.</span> <span class="muted">${escapeHtml(q.chapter||'第一章节')}</span></div><span class="q-type">${typeName[q.type]}</span></div><p class="stem">${escapeHtml(q.stem)}</p><div class="options">${q.options.map(o=>`<label class="option"><input type="${inputType}" name="${q.id}" value="${escapeHtml(o[0])}"><span><strong>${escapeHtml(o[0])}.</strong> ${escapeHtml(o[1])}</span></label>`).join('')}</div><div class="result"><div class="answer-line">标准答案：<span class="right">${escapeHtml(answerText(q))}</span><span class="your-wrap"> · 你的答案：<span class="your"></span></span></div><p class="explanation">${explanation}</p></div></article>`; }
     function escapeHtml(value){ return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-    function markResults(){ let correct=0,answered=0; const wrong=[]; activeQuestions.forEach(q=>{ const card=document.querySelector(`[data-id="${q.id}"]`); const your=selectedAnswer(q); if(your)answered++; const ok=your===q.answer; if(ok) correct++; else wrong.push({q,your}); card.classList.add('checked'); card.classList.toggle('is-wrong',!ok); card.querySelector('.your').textContent=your?answerText({...q,answer:your}):'未作答'; card.querySelectorAll('.option').forEach(label=>{ const input=label.querySelector('input'); label.classList.toggle('correct',q.answer.includes(input.value)); label.classList.toggle('wrong',input.checked&&!q.answer.includes(input.value)); }); }); const rate=activeQuestions.length?Math.round(correct/activeQuestions.length*100):0; $('#answeredStat').textContent=answered; $('#correctStat').textContent=correct; $('#accuracyStat').textContent=rate+'%'; $('#resultTitle').textContent=rate===100?'全部答对，继续保持。':`本次答对 ${correct} / ${activeQuestions.length} 题`; $('#resultText').textContent=`正确率 ${rate}%。建议先看红色错题，再回到题干重新说出判断理由。`; $('#resultWrong').innerHTML=wrong.length?wrong.map(({q,your})=>`<div class="review-item"><strong>${escapeHtml(q.stem)}</strong><br>你的答案：${your?escapeHtml(answerText({...q,answer:your})):'未作答'}；正确答案：${escapeHtml(answerText(q))}</div>`).join(''):'<div class="review-item" style="border-left-color:var(--green);background:#eef9f1"><strong>本次没有错题。</strong>请继续用自己的话解释每个选项。</div>'; $('#resultPanel').classList.add('show'); lastSubmitted=true; saveHistory(wrong); document.querySelector('#resultPanel').scrollIntoView({behavior:'smooth',block:'start'}); }
     function saveHistory(wrong){ if(!wrong.length)return; let old=[]; try{old=JSON.parse(localStorage.getItem(historyKey)||'[]');}catch{}; const merged=[...wrong.map(({q,your})=>({id:q.id,stem:q.stem,your:your?answerText({...q,answer:your}):'未作答',answer:answerText(q),time:new Date().toLocaleString('zh-CN')})),...old]; localStorage.setItem(historyKey,JSON.stringify(merged.slice(0,80))); renderHistory(); }
-    function renderHistory(){ let list=[]; try{list=JSON.parse(localStorage.getItem(historyKey)||'[]');}catch{}; $('#historyList').innerHTML=list.length?list.map(x=>`<div class="review-item"><strong>${escapeHtml(x.stem)}</strong><br>你的答案：${escapeHtml(x.your)}；正确答案：${escapeHtml(x.answer)}<br><span class="small muted">记录时间：${escapeHtml(x.time)}</span></div>`).join(''):'<div class="empty">还没有历史错题。提交一次练习后，这里会自动生成复盘记录。</div>'; }
     function parseOptions(text){ return text.split(/\n+/).map(s=>s.trim()).filter(Boolean).map(line=>{ const p=line.indexOf('|'); return p>0?[line.slice(0,p).trim().toUpperCase(),line.slice(p+1).trim()]:null; }).filter(Boolean); }
-    function reset(){ document.querySelectorAll('#questionList input').forEach(n=>n.checked=false); document.querySelectorAll('.question').forEach(n=>{n.classList.remove('checked','is-wrong'); n.querySelector('.your').textContent='';}); $('#answeredStat').textContent='0'; $('#correctStat').textContent='—'; $('#accuracyStat').textContent='—'; $('#resultPanel').classList.remove('show'); }
-    function updateAnswered(){ const count=activeQuestions.filter(q=>selectedAnswer(q)).length; $('#answeredStat').textContent=count; }
-    function setup(){ loadData(); renderChapters(); renderQuestions(); renderHistory(); $('#chapterSelect').addEventListener('change',renderQuestions); $('#questionList').addEventListener('change',updateAnswered); $('#submitBtn').addEventListener('click',markResults); $('#resetBtn').addEventListener('click',reset); $('#clearHistoryBtn').addEventListener('click',()=>{localStorage.removeItem(historyKey);renderHistory();}); $('#shuffleBtn').addEventListener('click',()=>{activeQuestions.sort(()=>Math.random()-.5); $('#questionList').innerHTML=activeQuestions.map((q,i)=>questionHTML(q,i)).join('');updateAnswered();}); $('#questionForm').addEventListener('submit',saveNewQuestion); $('#exportBtn').addEventListener('click',exportBank); $('#importInput').addEventListener('change',importBank); $('#copyRequestBtn').addEventListener('click',copyAnalysisRequest); setupPhotos(); }
     function saveNewQuestion(e){ e.preventDefault(); const type=$('#newType').value; let ans=$('#newAnswer').value.trim().toUpperCase(); if(type==='judge') ans=ans==='对'||ans==='A'?'A':'B'; let options=parseOptions($('#newOptions').value); if(type==='judge') options=[['A','对'],['B','错']]; const q={id:'custom-'+Date.now(),chapter:$('#newChapter').value.trim()||'自建章节',type,stem:$('#newStem').value.trim(),options,answer:ans,explanation:$('#newExplanation').value.trim()}; if((type!=='judge'&&q.options.length<2)||!q.stem||!q.answer||!q.explanation){showToast('请把题干、选项、答案和解析填写完整。');return;} customQuestions.push(q); localStorage.setItem(storageKey,JSON.stringify(customQuestions)); renderChapters(); $('#chapterSelect').value=q.chapter; renderQuestions(); e.target.reset(); $('#newChapter').value=q.chapter; showToast('已保存到本机题库。'); }
     function exportBank(){ const blob=new Blob([JSON.stringify({version:1,exportedAt:new Date().toISOString(),questions:customQuestions},null,2)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='我的会计学原理题库.json'; a.click(); URL.revokeObjectURL(a.href); }
     function normalizeQuestion(q,index){ if(!q||!['single','multiple','judge'].includes(q.type)||typeof q.stem!=='string'||typeof q.answer!=='string'||typeof q.explanation!=='string')throw new Error(`第 ${index+1} 道题结构不完整`); const options=q.type==='judge'?[['A','对'],['B','错']]:q.options; if(!Array.isArray(options)||options.length<2||options.some(o=>!Array.isArray(o)||o.length<2))throw new Error(`第 ${index+1} 道题选项格式错误`); const keys=options.map(o=>String(o[0]).toUpperCase()); const answer=q.type==='judge'?(q.answer==='对'||q.answer.toUpperCase()==='A'?'A':'B'):q.answer.toUpperCase().split('').sort().join(''); if(!answer.split('').every(x=>keys.includes(x)))throw new Error(`第 ${index+1} 道题答案不在选项中`); return {...q,id:q.id||`import-${Date.now()}-${index}`,chapter:q.chapter||'导入章节',options:options.map(o=>[String(o[0]).toUpperCase(),String(o[1])]),answer}; }
@@ -610,7 +316,8 @@
     function showPhotos(files){ const grid=$('#previewGrid'); grid.innerHTML=''; selectedPhotoFiles=[...files].filter(f=>f.type.startsWith('image/')); selectedPhotoFiles.forEach((file,index)=>{const img=document.createElement('img');img.alt=`第 ${index+1} 张题目照片预览`;img.src=URL.createObjectURL(file);grid.appendChild(img);}); $('#batchStatus').textContent=selectedPhotoFiles.length?`已选择 ${selectedPhotoFiles.length} 张照片。请在 Codex 对话中按相同顺序上传原图。`:'没有识别到可用图片。'; }
     async function copyAnalysisRequest(){ const count=selectedPhotoFiles.length; const names=selectedPhotoFiles.map((f,i)=>`${i+1}. ${f.name}`).join('\n'); const text=`请处理我随本消息上传的会计学原理题目照片，并更新现有题库网站。\n\n章节名称：【请填写】\n照片数量：${count||'请填写'}\n${names?`文件顺序：\n${names}\n`:''}\n要求：\n1. 逐题完整识别原题、题型和全部选项，不擅自改写。\n2. 不依赖截图中已有答案，先独立求解，再与截图答案及可靠会计知识核对。\n3. 每题给出标准答案、清晰解析、错误选项原因和易错点；存在口径差异时标注置信水平。\n4. 检查重复题、缺页、模糊文字和题号连续性。\n5. 完成后生成兼容当前网站的 JSON 题库更新包，并把新章节实际加入网站后验证。`; try{await navigator.clipboard.writeText(text);showToast('处理要求已复制。回到 Codex 对话，上传原图并粘贴即可。');}catch{showToast('浏览器未允许复制，请在 Codex 对话中直接说明章节名称并上传原图。');} }
     function showToast(message){ const toast=$('#toast'); toast.textContent=message; toast.classList.add('show'); clearTimeout(showToast.timer); showToast.timer=setTimeout(()=>toast.classList.remove('show'),3200); }
-    setup();
   </script>
+  <script src="quiz.js"></script>
+  <script src="wave.js"></script>
 </body>
 </html>

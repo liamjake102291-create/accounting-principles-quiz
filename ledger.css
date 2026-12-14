@@ -91,6 +91,9 @@ h2 .icon{width:20px;height:20px}
 body:has(#picker[open]){overflow:hidden}
 #picker{width:min(100%,520px);max-width:100%;margin:auto auto 0;padding:0 0 env(safe-area-inset-bottom);border:1px solid var(--line);border-radius:16px 16px 0 0;background:var(--panel);color:var(--text)}
 #picker::backdrop{background:#050709aa}
+#picker:not([open]){display:none}
+#picker.legacy[open]{display:block;position:fixed;inset:auto 0 0;z-index:10001}
+.pickerShade{position:fixed;inset:0;background:#050709aa;z-index:10000}
 #picker header{display:flex;align-items:center;justify-content:space-between;padding:6px 10px 6px 18px;background:var(--panel);font-size:17px}
 #picker header button{width:44px;height:44px}
 .pickerBody{display:grid;grid-template-columns:31% 1fr;padding:10px 8px 16px}
@@ -180,8 +183,6 @@ footer.wrap{padding:25px 0;border-top:1px solid var(--line);margin-top:42px}
   :root{--tool:65px}
   #path{position:static;padding:20px 0 0;overflow:visible;max-height:none}
   #chapters,.sheet,#path h2{display:none}
-  #chapterSelect{display:block!important;font-size:16px}
-  #chapterSelect[hidden]{display:none!important}
   #chooseGroup:not([hidden]){display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;min-height:48px;border:1px solid var(--line);background:var(--input);border-radius:8px;color:var(--accent);font-size:15px}
   #chooseGroup span{flex:1;text-align:left;color:var(--text);overflow-wrap:anywhere}
   #chooseGroup small{font-size:13px}

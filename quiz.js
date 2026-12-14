@@ -213,12 +213,29 @@ $('#chapterSelect').onchange=()=>{
 };
 $('#questionList').onchange=updateProgress;
 const picker = $('#picker');
-if (picker.showModal) {
+{
+  const nativeDialog = typeof picker.showModal === 'function';
+  const shade = document.createElement('div');
+  shade.className = 'pickerShade';
+  function closePicker() {
+    if (nativeDialog) return picker.close();
+    picker.removeAttribute('open');
+    shade.remove();
+    document.body.style.overflow = '';
+    $('#chooseGroup').focus();
+  }
+  if (!nativeDialog) {
+    picker.classList.add('legacy');
+    picker.setAttribute('role','dialog');
+    picker.setAttribute('aria-modal','true');
+    shade.onclick = closePicker;
+    picker.onkeydown = e => { if (e.key === 'Escape') closePicker(); };
+  }
   const select = $('#chapterSelect');
   select.hidden = true;
   $('#chooseGroup').hidden = false;
-  picker.querySelector('button').onclick = () => picker.close();
-  picker.onclick = e => { if (e.target === picker) picker.close(); };
+  picker.querySelector('button').onclick = closePicker;
+  picker.onclick = e => { if (e.target === picker) closePicker(); };
   $('#chooseGroup').onclick = () => {
     const units = $('#units'), sets = $('#sets');
     units.replaceChildren();
@@ -238,7 +255,7 @@ if (picker.showModal) {
           item.append(count);
           item.setAttribute('aria-current', group === select.value);
           item.onclick = () => {
-            picker.close();
+            closePicker();
             if (select.value === group) return;
             select.value = group;
             select.dispatchEvent(new Event('change'));
@@ -248,9 +265,14 @@ if (picker.showModal) {
       };
       units.append(unit);
     }
-    current ||= units.firstElementChild;
+    current = current || units.firstElementChild;
     current?.click();
-    picker.showModal();
+    if (nativeDialog) picker.showModal();
+    else {
+      document.body.append(shade);
+      document.body.style.overflow = 'hidden';
+      picker.setAttribute('open','');
+    }
     current?.focus();
   };
 }

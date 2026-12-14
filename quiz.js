@@ -59,6 +59,7 @@ function choose(group) {
 
 function renderQuestions() {
   const group = $('#chapterSelect').value;
+  $('#chooseGroup span').textContent = group.replace(/章节(?= · |$)/,'章');
   [...$('#chapters').children].forEach((el,i)=>{
     const groups = [...chapters.values()][i];
     const j = groups.findIndex(g=>g.group===group);
@@ -211,6 +212,48 @@ $('#chapterSelect').onchange=()=>{
   $('#practice').scrollIntoView();
 };
 $('#questionList').onchange=updateProgress;
+const picker = $('#picker');
+if (picker.showModal) {
+  const select = $('#chapterSelect');
+  select.hidden = true;
+  $('#chooseGroup').hidden = false;
+  picker.querySelector('button').onclick = () => picker.close();
+  picker.onclick = e => { if (e.target === picker) picker.close(); };
+  $('#chooseGroup').onclick = () => {
+    const units = $('#units'), sets = $('#sets');
+    units.replaceChildren();
+    let current;
+    for (const [name, rows] of chapters) {
+      const unit = document.createElement('button');
+      unit.textContent = name;
+      if (rows.some(row => row.group === select.value)) current = unit;
+      unit.onclick = () => {
+        for (const item of units.children) item.setAttribute('aria-pressed', item === unit);
+        sets.replaceChildren();
+        for (const {group, part, size} of rows) {
+          const item = document.createElement('button');
+          const count = document.createElement('small');
+          item.textContent = part || '章节练习';
+          count.textContent = size + ' 题';
+          item.append(count);
+          item.setAttribute('aria-current', group === select.value);
+          item.onclick = () => {
+            picker.close();
+            if (select.value === group) return;
+            select.value = group;
+            select.dispatchEvent(new Event('change'));
+          };
+          sets.append(item);
+        }
+      };
+      units.append(unit);
+    }
+    current ||= units.firstElementChild;
+    current?.click();
+    picker.showModal();
+    current?.focus();
+  };
+}
 $('#questionList').onclick=e=>{
   const btn=e.target.closest('.bookmark');
   if(btn) toggleSaved(activeQuestions[Number(btn.closest('article').id.slice(1))]);

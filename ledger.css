@@ -87,6 +87,24 @@ h2 .icon{width:20px;height:20px}
 #jumpMenu{display:none}
 #mobileSheet{width:min(92%,410px);max-height:75dvh;padding:0 18px 22px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px}
 #mobileSheet::backdrop{background:#0009}
+#chooseGroup{display:none}
+body:has(#picker[open]){overflow:hidden}
+#picker{width:min(100%,520px);max-width:100%;margin:auto auto 0;padding:0 0 env(safe-area-inset-bottom);border:1px solid var(--line);border-radius:16px 16px 0 0;background:var(--panel);color:var(--text)}
+#picker::backdrop{background:#050709aa}
+#picker header{display:flex;align-items:center;justify-content:space-between;padding:6px 10px 6px 18px;background:var(--panel);font-size:17px}
+#picker header button{width:44px;height:44px}
+.pickerBody{display:grid;grid-template-columns:31% 1fr;padding:10px 8px 16px}
+.pickerBody>div{max-height:55vh;max-height:55dvh;overflow:auto;overscroll-behavior:contain;padding:0 6px}
+#units{border-right:1px solid var(--line)}
+.pickerBody button{width:100%;min-height:49px;padding:8px 6px;overflow-wrap:anywhere;font-size:15px;border:0;background:none;color:var(--sub);border-radius:6px}
+#sets button{justify-content:space-between;color:var(--text);padding-inline:10px}
+#sets small{white-space:nowrap;color:var(--sub);font-size:13px;font-variant-numeric:tabular-nums}
+#units [aria-pressed=true],#sets [aria-current=true]{background:var(--tint);color:var(--accent);font-weight:600}
+#sets [aria-current=true]{box-shadow:inset 3px 0 var(--accent)}
+@media(prefers-reduced-motion:no-preference){
+  #picker[open]{animation:pickerIn .18s ease-out}
+  @keyframes pickerIn{from{transform:translateY(24px);opacity:0}}
+}
 #mobileSheet .section-head{position:sticky;top:0;height:60px;background:var(--panel)}
 #mobileSheet button{min-height:40px}
 #mobileSheet .section-head button{width:40px}
@@ -163,6 +181,10 @@ footer.wrap{padding:25px 0;border-top:1px solid var(--line);margin-top:42px}
   #path{position:static;padding:20px 0 0;overflow:visible;max-height:none}
   #chapters,.sheet,#path h2{display:none}
   #chapterSelect{display:block!important;font-size:16px}
+  #chapterSelect[hidden]{display:none!important}
+  #chooseGroup:not([hidden]){display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;min-height:48px;border:1px solid var(--line);background:var(--input);border-radius:8px;color:var(--accent);font-size:15px}
+  #chooseGroup span{flex:1;text-align:left;color:var(--text);overflow-wrap:anywhere}
+  #chooseGroup small{font-size:13px}
   #practice{display:block}
   .progress{position:relative;padding-left:26px}
   #jumpMenu{display:flex;position:absolute;inset:0;justify-content:start;color:var(--accent);width:100%}

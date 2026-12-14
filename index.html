@@ -6,7 +6,7 @@
   <meta name="description" content="会计学原理章节题库练习、自动判分与错题复盘">
   <title>会计学原理 | 章节题库</title>
   <meta name="theme-color" content="#0b0d10">
-  <link rel="stylesheet" href="ledger.css">
+  <link rel="stylesheet" href="ledger.css?v=picker1">
   <script>
     try { if(localStorage.getItem('ledger-theme')==='light') document.documentElement.dataset.theme='light'; } catch {}
   </script>
@@ -67,6 +67,10 @@
           <h2><svg class="icon" aria-hidden="true"><use href="#i-ListTree"/></svg> 章节目录</h2>
           <div id="chapters"></div>
           <select id="chapterSelect" aria-label="当前章节"></select>
+          <button id="chooseGroup" aria-haspopup="dialog" hidden>
+            <svg class="icon" aria-hidden="true"><use href="#i-ListTree"/></svg>
+            <span></span><small>切换</small>
+          </button>
           <div class="sheet">
             <h2><svg class="icon" aria-hidden="true"><use href="#i-LayoutGrid"/></svg> 答题卡</h2>
             <div id="numbers"></div>
@@ -317,7 +321,13 @@
     async function copyAnalysisRequest(){ const count=selectedPhotoFiles.length; const names=selectedPhotoFiles.map((f,i)=>`${i+1}. ${f.name}`).join('\n'); const text=`请处理我随本消息上传的会计学原理题目照片，并更新现有题库网站。\n\n章节名称：【请填写】\n照片数量：${count||'请填写'}\n${names?`文件顺序：\n${names}\n`:''}\n要求：\n1. 逐题完整识别原题、题型和全部选项，不擅自改写。\n2. 不依赖截图中已有答案，先独立求解，再与截图答案及可靠会计知识核对。\n3. 每题给出标准答案、清晰解析、错误选项原因和易错点；存在口径差异时标注置信水平。\n4. 检查重复题、缺页、模糊文字和题号连续性。\n5. 完成后生成兼容当前网站的 JSON 题库更新包，并把新章节实际加入网站后验证。`; try{await navigator.clipboard.writeText(text);showToast('处理要求已复制。回到 Codex 对话，上传原图并粘贴即可。');}catch{showToast('浏览器未允许复制，请在 Codex 对话中直接说明章节名称并上传原图。');} }
     function showToast(message){ const toast=$('#toast'); toast.textContent=message; toast.classList.add('show'); clearTimeout(showToast.timer); showToast.timer=setTimeout(()=>toast.classList.remove('show'),3200); }
   </script>
-  <script src="quiz.js"></script>
+  <dialog id="picker" aria-labelledby="pickerTitle">
+    <header><strong id="pickerTitle">选择练习</strong>
+      <button aria-label="关闭" title="关闭"><svg class="icon" aria-hidden="true"><use href="#i-X"/></svg></button>
+    </header>
+    <div class="pickerBody"><div id="units"></div><div id="sets"></div></div>
+  </dialog>
+  <script src="quiz.js?v=picker1"></script>
   <script src="wave.js"></script>
 </body>
 </html>

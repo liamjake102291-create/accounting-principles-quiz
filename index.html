@@ -310,7 +310,19 @@
     function allQuestions(){ return [...baseQuestions,...chapter2Questions,...chapter4Questions,...chapter5Questions,...customQuestions]; }
     function answerText(q){ return q.type==='judge' ? (q.answer==='A'?'对':'错') : q.answer; }
     function escapeHtml(value){ return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-    function saveHistory(wrong){ if(!wrong.length)return; let old=[]; try{old=JSON.parse(localStorage.getItem(historyKey)||'[]');}catch{}; const merged=[...wrong.map(({q,your})=>({id:q.id,stem:q.stem,your:your?answerText({...q,answer:your}):'未作答',answer:answerText(q),time:new Date().toLocaleString('zh-CN')})),...old]; localStorage.setItem(historyKey,JSON.stringify(merged.slice(0,80))); renderHistory(); }
+    function saveHistory(wrong){
+      if (!wrong.length) return;
+      try {
+        const old = JSON.parse(localStorage.getItem(historyKey)||'[]');
+        const latest = wrong.map(({q,your})=>({
+          id:q.id, stem:q.stem, your:answerText({...q,answer:your}),
+          answer:answerText(q), time:new Date().toLocaleString('zh-CN')
+        }));
+        const ids = new Set(latest.map(x=>x.id));
+        localStorage.setItem(historyKey,JSON.stringify([...latest,...old.filter(x=>!ids.has(x.id))]));
+        renderHistory();
+      } catch { showToast('错题保存失败，请检查浏览器存储空间。'); }
+    }
     function parseOptions(text){ return text.split(/\n+/).map(s=>s.trim()).filter(Boolean).map(line=>{ const p=line.indexOf('|'); return p>0?[line.slice(0,p).trim().toUpperCase(),line.slice(p+1).trim()]:null; }).filter(Boolean); }
     function saveNewQuestion(e){ e.preventDefault(); const type=$('#newType').value; let ans=$('#newAnswer').value.trim().toUpperCase(); if(type==='judge') ans=ans==='对'||ans==='A'?'A':'B'; let options=parseOptions($('#newOptions').value); if(type==='judge') options=[['A','对'],['B','错']]; const q={id:'custom-'+Date.now(),chapter:$('#newChapter').value.trim()||'自建章节',type,stem:$('#newStem').value.trim(),options,answer:ans,explanation:$('#newExplanation').value.trim()}; if((type!=='judge'&&q.options.length<2)||!q.stem||!q.answer||!q.explanation){showToast('请把题干、选项、答案和解析填写完整。');return;} customQuestions.push(q); localStorage.setItem(storageKey,JSON.stringify(customQuestions)); renderChapters(); $('#chapterSelect').value=q.chapter; renderQuestions(); e.target.reset(); $('#newChapter').value=q.chapter; showToast('已保存到本机题库。'); }
     function exportBank(){ const blob=new Blob([JSON.stringify({version:1,exportedAt:new Date().toISOString(),questions:customQuestions},null,2)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='我的会计学原理题库.json'; a.click(); URL.revokeObjectURL(a.href); }
@@ -327,7 +339,7 @@
     </header>
     <div class="pickerBody"><div id="units"></div><div id="sets"></div></div>
   </dialog>
-  <script src="quiz.js?v=picker2"></script>
+  <script src="quiz.js?v=resume1"></script>
   <script src="wave.js"></script>
 </body>
 </html>
